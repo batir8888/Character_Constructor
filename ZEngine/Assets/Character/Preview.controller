@@ -1,0 +1,46 @@
+{
+  "name": "Preview",
+  "defaultState": "Idle",
+  "states": [
+    {
+      "name": "Walk",
+      "clip": "81be15fb2a6a85f37668cc4ab3ce6f88#anim0",
+      "speed": 1
+    },
+    {
+      "name": "Squat",
+      "clip": "81be15fb2a6a85f37668cc4ab3ce6f88#anim1",
+      "speed": 1
+    },
+    {
+      "name": "Wave",
+      "clip": "81be15fb2a6a85f37668cc4ab3ce6f88#anim2",
+      "speed": 1
+    },
+    {
+      "name": "Grip",
+      "clip": "81be15fb2a6a85f37668cc4ab3ce6f88#anim3",
+      "speed": 1
+    },
+    {
+      "name": "Idle",
+      "clip": "81be15fb2a6a85f37668cc4ab3ce6f88#anim4",
+      "speed": 1
+    },
+    {
+      "name": "Jump",
+      "clip": "81be15fb2a6a85f37668cc4ab3ce6f88#anim5",
+      "speed": 1
+    },
+    {
+      "name": "Sprint",
+      "clip": "81be15fb2a6a85f37668cc4ab3ce6f88#anim6",
+      "speed": 1
+    },
+    {
+      "name": "HeadTurn",
+      "speed": 1,
+      "clip": "81be15fb2a6a85f37668cc4ab3ce6f88#anim7"
+    }
+  ]
+}

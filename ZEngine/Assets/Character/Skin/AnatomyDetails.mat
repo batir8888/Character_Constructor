@@ -1,0 +1,19 @@
+{
+  "name": "Skin with anatomical details",
+  "shader": "Standard",
+  "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "roughness": 0.7200000286102295,
+  "metallic": 0,
+  "doubleSided": true,
+  "albedoMap": "81be15fb2a6a85f37668cc4ab3ce6f88#tex0",
+  "detailAlbedoMap": "53c394245ebe5cf38c3fcbaee56b961c",
+  "detailNormalMap": "9c58f899160e5ea2add099432714bb62",
+  "uv1Maps": [
+    "detailMaps"
+  ]
+}

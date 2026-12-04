@@ -1,0 +1,27 @@
+{
+  "shader": "Standard",
+  "doubleSided": true,
+  "name": "Шорты • хлопковая саржа",
+  "color": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "albedoMap": "4891bbf86d985a688aea32275af09799",
+  "normalMap": "6d8bf119869450cd90a1e3cfa0752de7",
+  "normalScale": 1.0,
+  "metallicRoughnessMap": "e4d9cae807cc512da3fdf6b7fc947ec4",
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "specular": 0.18,
+  "occlusionMap": "15b36e1dc6e9513e901f273ff4e493cb",
+  "occlusionStrength": 0.45,
+  "detailAlbedoMap": "77035d670f685cc7b20b10415beca939",
+  "detailNormalMap": "c2fbbf65e8af5ded92d38e8306e7c76a",
+  "detailNormalScale": 0.8,
+  "detailTiling": [
+    21.0,
+    7.0
+  ]
+}

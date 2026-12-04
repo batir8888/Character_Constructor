@@ -1,0 +1,27 @@
+{
+  "shader": "Standard",
+  "doubleSided": true,
+  "name": "Юбка • сливовая саржа",
+  "color": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "albedoMap": "1dc2035eee6c542dac1237d35b762664",
+  "normalMap": "28857f8e190c504098cd98b258111feb",
+  "normalScale": 1.0,
+  "metallicRoughnessMap": "bcf71936090d5ef685265dc97db4dc30",
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "specular": 0.22,
+  "occlusionMap": "5dcd17f61bcc58df9c316456b66b6a90",
+  "occlusionStrength": 0.45,
+  "detailAlbedoMap": "b3317aeca1675a8a869d64bfec2cfc50",
+  "detailNormalMap": "01fd6a35efad5fb6b20b530630b47342",
+  "detailNormalScale": 0.85,
+  "detailTiling": [
+    20.0,
+    17.0
+  ]
+}

@@ -1,0 +1,90 @@
+<UXML>
+  <VisualElement name="turntableSurface"/>
+  <VisualElement name="inspector" class="panel">
+    <Label text="Мастерская персонажа" class="title"/>
+    <VisualElement name="tabs" class="tabs"/>
+    <ScrollView name="pageLook" class="page">
+      <VisualElement name="figureBlock" class="block">
+        <Label text="Персонаж" class="section"/>
+        <VisualElement name="figureChoices" class="choices"/>
+      </VisualElement>
+      <VisualElement name="shadingBlock" class="block">
+        <Label text="Стиль отрисовки" class="section"/>
+        <VisualElement name="shadingChoices" class="choices"/>
+      </VisualElement>
+      <VisualElement name="kaguneBlock" class="block">
+        <Label text="Кагуне" class="section"/>
+        <VisualElement name="kaguneChoices" class="choices"/>
+        <VisualElement name="kaguneColors"/>
+      </VisualElement>
+      <VisualElement class="row"><Label text="Рост" class="caption"/><Slider name="heightSlider" low-value="0.85" high-value="1.15" value="1" class="slider"/><Label name="height" class="percent"/></VisualElement>
+      <VisualElement name="softnessBlock" class="block">
+        <Label text="Колыхание в движении" class="section"/>
+        <VisualElement class="row"><Label text="Грудь" class="caption"/><Slider name="softBreast" low-value="0" high-value="1" value="0.64" class="slider"/><Label name="softBreastValue" class="percent"/></VisualElement>
+        <VisualElement class="row"><Label text="Ягодицы" class="caption"/><Slider name="softGlute" low-value="0" high-value="1" value="0.57" class="slider"/><Label name="softGluteValue" class="percent"/></VisualElement>
+      </VisualElement>
+      <Label text="Кожа" class="section"/>
+      <VisualElement name="toneChoices" class="choices"/>
+      <VisualElement name="skinColors"/>
+      <VisualElement name="hairBlock" class="block">
+        <Label text="Причёска" class="section"/>
+        <VisualElement name="hairChoices" class="choices"/>
+        <VisualElement name="hairColors"/>
+      </VisualElement>
+      <Label text="Детали" class="section"/>
+      <VisualElement name="detailColors"/>
+    </ScrollView>
+    <ScrollView name="pageWardrobe" class="page">
+      <VisualElement name="animeWardrobe" class="block">
+        <Label text="Верх" class="section"/>
+        <VisualElement name="animeTopChoices" class="choices"/>
+        <VisualElement name="animeTopColors"/>
+        <Label text="Низ" class="section"/>
+        <VisualElement name="animeBottomChoices" class="choices"/>
+        <VisualElement name="animeShortsColors"/>
+        <Label text="Бельё" class="section"/>
+        <VisualElement name="animeUnderwearChoices" class="choices"/>
+        <VisualElement name="animeUnderwearColors"/>
+      </VisualElement>
+      <VisualElement name="mainWardrobe" class="block">
+      <Label text="Верх" class="section"/>
+      <VisualElement name="topChoices" class="choices"/>
+      <VisualElement name="topColors"/>
+      <Label text="Низ" class="section"/>
+      <VisualElement name="bottomChoices" class="choices"/>
+      <VisualElement name="bottomColors"/>
+      <VisualElement name="adjustBlock" class="block">
+        <Label text="Посадка" class="section"/>
+        <VisualElement name="adjustList" class="block"/>
+      </VisualElement>
+      <Label text="Бельё" class="section"/>
+      <VisualElement name="underwearChoices" class="choices"/>
+      <VisualElement name="underwearColors"/>
+      <Label text="Чулки" class="section"/>
+      <VisualElement name="stockingChoices" class="choices"/>
+      <VisualElement name="stockingColors"/>
+      <VisualElement name="stockingTools">
+        <Label text="Потяните чулок левой кнопкой мыши: сильный рывок порвёт его, дальше дыра растёт за курсором." class="note"/>
+        <Button name="mend" text="Зашить дыры" class="secondary"/>
+      </VisualElement>
+      <Label text="Палитра одежды и белья" class="section"/>
+      <VisualElement name="paletteChoices" class="choices"/>
+      </VisualElement>
+    </ScrollView>
+    <VisualElement class="dock">
+      <Label name="status" class="status"/>
+      <Label name="dirty" class="dirty"/>
+      <VisualElement class="footer"><Button name="load" text="Загрузить" class="secondary"/><Button name="save" text="Сохранить" class="primary"/></VisualElement>
+    </VisualElement>
+  </VisualElement>
+  <VisualElement name="hintbar">
+    <Label name="hint" text="Тяните модель — поворот  ·  колесо — масштаб  ·  при увеличении тяните вверх и вниз" class="hint"/>
+  </VisualElement>
+  <VisualElement name="viewbar">
+    <VisualElement name="viewbox" class="viewbox">
+      <VisualElement class="group"><Label text="Камера" class="groupName"/><VisualElement name="viewChoices" class="segments"/></VisualElement>
+      <VisualElement class="group"><Label text="Движение" class="groupName"/><VisualElement class="picker"><Button name="motionPrev" text="&lt;" class="arrow"/><Label name="motion" class="value"/><Button name="motionNext" text="&gt;" class="arrow"/></VisualElement></VisualElement>
+      <VisualElement class="group"><Button name="pause" text="Пауза" class="tool"/><Button name="resetView" text="Сбросить вид" class="tool"/></VisualElement>
+    </VisualElement>
+  </VisualElement>
+</UXML>

@@ -1,0 +1,14 @@
+{
+  "fileFormatVersion": 1,
+  "guid": "1f788472e770519eb8c759126095e70b",
+  "importer": {
+    "textureType": "NormalMap",
+    "sRGB": false,
+    "generateMipMaps": true,
+    "wrapMode": "Repeat",
+    "filterMode": "Trilinear",
+    "anisoLevel": 8,
+    "maxSize": 8192,
+    "compression": "Normal"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "shader": "Standard",
+  "doubleSided": true,
+  "name": "Бельё • трикотаж",
+  "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "albedoMap": "2334af44b9205ab6b3b2b9438443397a",
+  "normalMap": "4442b9fb44af5b83b2ca4ff59244fc99",
+  "normalScale": 1.0,
+  "metallicRoughnessMap": "405252cb8c1452d984139cb66df9be58",
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "specular": 0.16,
+  "occlusionMap": "3c5335dad5aa5215bb60f88991c5cca9",
+  "occlusionStrength": 0.62,
+  "detailAlbedoMap": "b7e4a455396759f3be5a8b52b818d14e",
+  "detailNormalMap": "4bd38c822e29513fadd436afdcfefbfa",
+  "detailNormalScale": 0.75,
+  "detailTiling": [
+    24.0,
+    24.0
+  ]
+}

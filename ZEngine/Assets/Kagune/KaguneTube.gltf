@@ -1,0 +1,147 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "Scripts/build_kagune.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0,
+    1
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "Joint"
+  },
+  {
+   "name": "Tube",
+   "mesh": 0,
+   "skin": 0
+  }
+ ],
+ "skins": [
+  {
+   "joints": [
+    0
+   ],
+   "inverseBindMatrices": 6
+  }
+ ],
+ "meshes": [
+  {
+   "name": "Tube",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2,
+      "JOINTS_0": 3,
+      "WEIGHTS_0": 4
+     },
+     "indices": 5
+    }
+   ]
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "KaguneTube.bin",
+   "byteLength": 87740
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 16644
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 16644,
+   "byteLength": 16644
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 33288,
+   "byteLength": 11096
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 44384,
+   "byteLength": 5548
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 49932,
+   "byteLength": 22192
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 72124,
+   "byteLength": 15552
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 87676,
+   "byteLength": 64
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 1387,
+   "type": "VEC3",
+   "min": [
+    -1.0,
+    0.0,
+    -0.9848077530122081
+   ],
+   "max": [
+    1.0,
+    1.0,
+    0.984807753012208
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 1387,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 1387,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5121,
+   "count": 1387,
+   "type": "VEC4"
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 1387,
+   "type": "VEC4"
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5123,
+   "count": 7776,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 1,
+   "type": "MAT4"
+  }
+ ]
+}

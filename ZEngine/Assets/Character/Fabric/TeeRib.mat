@@ -1,0 +1,34 @@
+{
+  "shader": "Standard",
+  "doubleSided": true,
+  "name": "Кашкорсе • горловина",
+  "color": [
+    0.1394283713595562,
+    0.3436864389361101,
+    0.3394308288654272,
+    1.0
+  ],
+  "albedoMap": "8f5d070ebd865627ba244f08c66465ce",
+  "normalMap": "efc57c4d72ca57dfabf449c3d24a4af8",
+  "normalScale": 1.0,
+  "metallicRoughnessMap": "7e647dc48da153d1802a6fa872cecee7",
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "specular": 0.18,
+  "occlusionMap": "eca24f1aa5b65d1886273a22a89694c8",
+  "occlusionStrength": 0.62,
+  "detailAlbedoMap": "9091fc0a09805ef5b4b5bceddcf8a2b1",
+  "detailNormalMap": "c40080d4bf8b541e88b8881574d7c062",
+  "detailNormalScale": 1.0,
+  "detailTiling": [
+    24.0,
+    24.0
+  ],
+  "uv1Maps": [
+    "albedoMap",
+    "normalMap",
+    "metallicRoughnessMap",
+    "occlusionMap",
+    "detailMaps"
+  ]
+}

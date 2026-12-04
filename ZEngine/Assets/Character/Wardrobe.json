@@ -1,0 +1,47 @@
+{
+  "garments": [
+    {
+      "id": "Tee",
+      "label": "Футболка",
+      "slot": "top",
+      "order": 0,
+      "dye": "tee"
+    },
+    {
+      "id": "Shirt",
+      "label": "Рубашка",
+      "slot": "top",
+      "order": 1,
+      "dye": "shirt"
+    },
+    {
+      "id": "Shorts",
+      "label": "Шорты",
+      "slot": "bottom",
+      "order": 0,
+      "dye": "shorts"
+    },
+    {
+      "id": "Jeans",
+      "label": "Джинсы",
+      "slot": "bottom",
+      "order": 1,
+      "dye": "jeans"
+    },
+    {
+      "id": "Skirt",
+      "label": "Юбка в складку · 23 см",
+      "slot": "bottom",
+      "order": 2,
+      "dye": "skirt",
+      "showBriefs": true
+    },
+    {
+      "id": "LeatherPants",
+      "label": "Кожаные штаны",
+      "slot": "bottom",
+      "order": 3,
+      "dye": "leatherPants"
+    }
+  ]
+}

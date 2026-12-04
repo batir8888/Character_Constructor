@@ -1,0 +1,18 @@
+{
+  "shader": "Standard",
+  "doubleSided": true,
+  "name": "Чулки • капрон",
+  "color": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "albedoMap": "4ad0649677e452c38363df1e085a1614",
+  "normalMap": "7a850b6c6cf15cfb87afa843ba9952fe",
+  "normalScale": 0.6,
+  "roughness": 0.54,
+  "specular": 0.2,
+  "metallic": 0.0,
+  "blendMode": "Transparent"
+}

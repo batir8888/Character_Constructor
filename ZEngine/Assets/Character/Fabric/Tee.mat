@@ -1,0 +1,34 @@
+{
+  "shader": "Standard",
+  "doubleSided": true,
+  "name": "Джерси • основа",
+  "color": [
+    0.15505173922598936,
+    0.38219754085539526,
+    0.3774650794960882,
+    1.0
+  ],
+  "albedoMap": "8f5d070ebd865627ba244f08c66465ce",
+  "normalMap": "efc57c4d72ca57dfabf449c3d24a4af8",
+  "normalScale": 1.0,
+  "metallicRoughnessMap": "7e647dc48da153d1802a6fa872cecee7",
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "specular": 0.16,
+  "occlusionMap": "eca24f1aa5b65d1886273a22a89694c8",
+  "occlusionStrength": 0.62,
+  "detailAlbedoMap": "b7e4a455396759f3be5a8b52b818d14e",
+  "detailNormalMap": "4bd38c822e29513fadd436afdcfefbfa",
+  "detailNormalScale": 0.75,
+  "detailTiling": [
+    24.0,
+    24.0
+  ],
+  "uv1Maps": [
+    "albedoMap",
+    "normalMap",
+    "metallicRoughnessMap",
+    "occlusionMap",
+    "detailMaps"
+  ]
+}

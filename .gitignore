@@ -1,0 +1,17 @@
+# Копии сцен «до правок»: 1,6 ГБ, история теперь в git
+Versions/
+
+# Резервные копии Blender и кэши Python
+*.blend1
+*.blend2
+__pycache__/
+*.pyc
+
+# Крупные рабочие копии Blender (> 100 МБ, лимит GitHub без LFS)
+Character_Constructor_model.blend
+ZZZ_Ponytail_Hair.blend
+
+# Результаты прогонов проверок
+Tests/Wardrobe/out/
+
+# Кэш, сборка и журналы ZEngine описаны в ZEngine/.gitignore

@@ -1,0 +1,87 @@
+{
+  "productName": "Character Constructor",
+  "companyName": "DefaultCompany",
+  "version": "0.1.0",
+  "startScene": "Assets/Scenes/Main.scene",
+  "scriptSolution": "auto",
+  "scriptingDefines": "",
+  "reloadScriptsOnPlay": true,
+  "navAreas": [
+    {
+      "name": "Walkable",
+      "cost": 1.0
+    },
+    {
+      "name": "Not Walkable",
+      "cost": 1.0
+    },
+    {
+      "name": "Jump",
+      "cost": 2.0
+    }
+  ],
+  "buildScenes": [
+    {
+      "path": "Assets/Scenes/Main.scene",
+      "enabled": true
+    }
+  ],
+  "buildTarget": 0,
+  "scriptingBackend": 1,
+  "buildOutput": "C:\\Users\\arvin\\Documents\\Character_Constructor\\ZEngine\\Build\\Windows",
+  "maxRealVoices": 32,
+  "gravity": [
+    0.0,
+    -9.8100004196167,
+    0.0
+  ],
+  "gravity2D": [
+    0.0,
+    -9.8100004196167
+  ],
+  "fixedTimestep": 0.019999999552965164,
+  "autoLighting": false,
+  "rayTracing": true,
+  "antiAliasing": "SMAA",
+  "layers": {
+    "0": "Default",
+    "1": "TransparentFX",
+    "2": "Ignore Raycast",
+    "4": "Water",
+    "5": "UI"
+  },
+  "collisionMatrix": [
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295,
+    4294967295
+  ]
+}

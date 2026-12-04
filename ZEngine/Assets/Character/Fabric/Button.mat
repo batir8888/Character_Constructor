@@ -1,0 +1,14 @@
+{
+  "shader": "Standard",
+  "doubleSided": true,
+  "name": "Пуговицы • тёмный перламутр",
+  "color": [
+    0.22,
+    0.27,
+    0.32,
+    1
+  ],
+  "roughness": 0.2,
+  "specular": 0.85,
+  "metallic": 0.18
+}

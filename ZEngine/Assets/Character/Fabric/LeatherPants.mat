@@ -1,0 +1,18 @@
+{
+  "shader": "Standard",
+  "doubleSided": true,
+  "name": "Штаны • чёрная кожа",
+  "color": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "albedoMap": "dc0a8603451057c8b6192675de6af13a",
+  "normalMap": "5dac0b5a79a45c9da445e9df33095d57",
+  "normalScale": 1.0,
+  "metallicRoughnessMap": "66d7799cfe54543b89e21cde0c5c1842",
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "specular": 0.5
+}

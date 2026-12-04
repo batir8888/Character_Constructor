@@ -1,0 +1,34 @@
+{
+  "format": "zengine.material",
+  "version": 1,
+  "shader": "Standard",
+  "color": [
+    0.13500000536441803,
+    0.17499999701976776,
+    0.1850000023841858,
+    1.0
+  ],
+  "albedoMap": "",
+  "normalMap": "",
+  "normalScale": 1.0,
+  "emission": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "specular": 0.2199999988079071,
+  "shininess": 32.0,
+  "metallic": 0.05000000074505806,
+  "roughness": 0.6200000047683716,
+  "metallicRoughnessMap": "",
+  "occlusionMap": "",
+  "occlusionStrength": 1.0,
+  "tiling": [
+    1.0,
+    1.0
+  ],
+  "doubleSided": false,
+  "blendMode": "Opaque",
+  "cutoff": 0.5
+}

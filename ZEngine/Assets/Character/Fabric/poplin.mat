@@ -1,0 +1,34 @@
+{
+  "shader": "Standard",
+  "doubleSided": true,
+  "name": "poplin",
+  "color": [
+    0.6000000238418579,
+    0.7200000286102295,
+    0.8399999737739563,
+    1.0
+  ],
+  "albedoMap": "848c9caf9d195381b85a91cc52edfc94",
+  "normalMap": "8bf4a5458b3e53109d786a0a982bd688",
+  "normalScale": 1.0,
+  "metallicRoughnessMap": "cbfae0e336555a2cad42e81713bf68fc",
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "specular": 0.34,
+  "occlusionMap": "008e6b8431045e688b8ed499775f00e0",
+  "occlusionStrength": 0.62,
+  "detailAlbedoMap": "406f91db611a5998aebe16a2e3da554c",
+  "detailNormalMap": "9975c5a736c45b628364ef01eb837fa9",
+  "detailNormalScale": 0.55,
+  "detailTiling": [
+    30.0,
+    30.0
+  ],
+  "uv1Maps": [
+    "albedoMap",
+    "normalMap",
+    "metallicRoughnessMap",
+    "occlusionMap",
+    "detailMaps"
+  ]
+}

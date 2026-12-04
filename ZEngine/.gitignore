@@ -1,0 +1,9 @@
+/Library/
+/Logs/
+/Temp/
+/UserSettings/
+/Build/
+/ZEngine.zip
+*.sln
+*.slnx
+*.csproj

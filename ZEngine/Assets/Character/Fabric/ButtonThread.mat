@@ -1,0 +1,14 @@
+{
+  "shader": "Standard",
+  "doubleSided": true,
+  "name": "Нить пуговиц",
+  "color": [
+    0.1599999964237213,
+    0.2199999988079071,
+    0.25,
+    1
+  ],
+  "roughness": 0.55,
+  "specular": 0.3,
+  "metallic": 0
+}

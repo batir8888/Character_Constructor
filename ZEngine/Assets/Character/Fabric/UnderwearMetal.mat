@@ -1,0 +1,14 @@
+{
+  "shader": "Standard",
+  "doubleSided": true,
+  "name": "Бельё • фурнитура",
+  "color": [
+    0.97,
+    0.84,
+    0.6,
+    1
+  ],
+  "roughness": 0.34,
+  "specular": 0.6,
+  "metallic": 0.45
+}

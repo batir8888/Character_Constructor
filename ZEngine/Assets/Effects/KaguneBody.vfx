@@ -1,0 +1,633 @@
+{
+  "format": "zengine.vfx",
+  "version": 1,
+  "properties": [
+    {
+      "name": "P0",
+      "type": "Vector3",
+      "value": [
+        0.0,
+        0.02,
+        -0.055,
+        0.0
+      ]
+    },
+    {
+      "name": "P1",
+      "type": "Vector3",
+      "value": [
+        0.22,
+        0.14,
+        -0.22,
+        0.0
+      ]
+    },
+    {
+      "name": "P2",
+      "type": "Vector3",
+      "value": [
+        0.46,
+        0.36,
+        -0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "P3",
+      "type": "Vector3",
+      "value": [
+        0.26,
+        0.38,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "name": "ColorRoot",
+      "type": "Color",
+      "value": [
+        0.04,
+        0.003,
+        0.007,
+        0.92
+      ]
+    },
+    {
+      "name": "ColorTip",
+      "type": "Color",
+      "value": [
+        0.48,
+        0.015,
+        0.03,
+        0.9
+      ]
+    },
+    {
+      "name": "Scale",
+      "type": "Float",
+      "value": [
+        1.55,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Thickness",
+      "type": "Float",
+      "value": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "PulsePhase",
+      "type": "Float",
+      "value": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "operators": [
+    {
+      "type": "Particle Index",
+      "valueType": "Float",
+      "inputs": {}
+    },
+    {
+      "type": "Multiply",
+      "valueType": "Float",
+      "inputs": {
+        "a": {
+          "operator": 0
+        },
+        "b": [
+          2.3999632,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "type": "Sine",
+      "valueType": "Float",
+      "inputs": {
+        "a": {
+          "operator": 1
+        }
+      }
+    },
+    {
+      "type": "Multiply",
+      "valueType": "Float",
+      "inputs": {
+        "a": [
+          0.5,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "b": {
+          "operator": 2
+        }
+      }
+    },
+    {
+      "type": "Add",
+      "valueType": "Float",
+      "inputs": {
+        "a": [
+          0.5,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "b": {
+          "operator": 3
+        }
+      }
+    },
+    {
+      "type": "Lerp",
+      "valueType": "Vector3",
+      "inputs": {
+        "a": {
+          "property": "P0"
+        },
+        "b": {
+          "property": "P1"
+        },
+        "t": {
+          "operator": 4
+        }
+      }
+    },
+    {
+      "type": "Lerp",
+      "valueType": "Vector3",
+      "inputs": {
+        "a": {
+          "property": "P1"
+        },
+        "b": {
+          "property": "P2"
+        },
+        "t": {
+          "operator": 4
+        }
+      }
+    },
+    {
+      "type": "Lerp",
+      "valueType": "Vector3",
+      "inputs": {
+        "a": {
+          "property": "P2"
+        },
+        "b": {
+          "property": "P3"
+        },
+        "t": {
+          "operator": 4
+        }
+      }
+    },
+    {
+      "type": "Lerp",
+      "valueType": "Vector3",
+      "inputs": {
+        "a": {
+          "operator": 5
+        },
+        "b": {
+          "operator": 6
+        },
+        "t": {
+          "operator": 4
+        }
+      }
+    },
+    {
+      "type": "Lerp",
+      "valueType": "Vector3",
+      "inputs": {
+        "a": {
+          "operator": 6
+        },
+        "b": {
+          "operator": 7
+        },
+        "t": {
+          "operator": 4
+        }
+      }
+    },
+    {
+      "type": "Lerp",
+      "valueType": "Vector3",
+      "inputs": {
+        "a": {
+          "operator": 8
+        },
+        "b": {
+          "operator": 9
+        },
+        "t": {
+          "operator": 4
+        }
+      }
+    },
+    {
+      "type": "Multiply",
+      "valueType": "Float",
+      "inputs": {
+        "a": {
+          "operator": 4
+        },
+        "b": [
+          1.01,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "type": "Subtract",
+      "valueType": "Float",
+      "inputs": {
+        "a": [
+          1.06,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "b": {
+          "operator": 11
+        }
+      }
+    },
+    {
+      "type": "Multiply",
+      "valueType": "Float",
+      "inputs": {
+        "a": {
+          "operator": 4
+        },
+        "b": [
+          2.4,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "type": "Add",
+      "valueType": "Float",
+      "inputs": {
+        "a": {
+          "operator": 13
+        },
+        "b": [
+          0.35,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "type": "Sine",
+      "valueType": "Float",
+      "inputs": {
+        "a": {
+          "operator": 14
+        }
+      }
+    },
+    {
+      "type": "Multiply",
+      "valueType": "Float",
+      "inputs": {
+        "a": [
+          0.44,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "b": {
+          "operator": 15
+        }
+      }
+    },
+    {
+      "type": "Add",
+      "valueType": "Float",
+      "inputs": {
+        "a": [
+          0.68,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "b": {
+          "operator": 16
+        }
+      }
+    },
+    {
+      "type": "Multiply",
+      "valueType": "Float",
+      "inputs": {
+        "a": {
+          "operator": 12
+        },
+        "b": {
+          "operator": 17
+        }
+      }
+    },
+    {
+      "type": "Clamp",
+      "valueType": "Float",
+      "inputs": {
+        "value": {
+          "operator": 18
+        },
+        "min": [
+          0.055,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max": [
+          1.18,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "type": "Lerp",
+      "valueType": "Color",
+      "inputs": {
+        "a": {
+          "property": "ColorRoot"
+        },
+        "b": {
+          "property": "ColorTip"
+        },
+        "t": {
+          "operator": 4
+        }
+      }
+    },
+    {
+      "type": "Multiply",
+      "valueType": "Float",
+      "inputs": {
+        "a": {
+          "property": "Thickness"
+        },
+        "b": {
+          "operator": 19
+        }
+      }
+    },
+    {
+      "type": "Multiply",
+      "valueType": "Float",
+      "inputs": {
+        "a": [
+          0.011,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "b": {
+          "operator": 21
+        }
+      }
+    },
+    {
+      "type": "Multiply",
+      "valueType": "Float",
+      "inputs": {
+        "a": {
+          "property": "Scale"
+        },
+        "b": {
+          "operator": 21
+        }
+      }
+    },
+    {
+      "type": "Multiply",
+      "valueType": "Float",
+      "inputs": {
+        "a": [
+          0.044,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "b": {
+          "operator": 23
+        }
+      }
+    },
+    {
+      "type": "Multiply",
+      "valueType": "Float",
+      "inputs": {
+        "a": [
+          0.068,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "b": {
+          "operator": 23
+        }
+      }
+    }
+  ],
+  "spawn": {
+    "rate": [
+      13500.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bursts": [
+      {
+        "time": 0.0,
+        "count": 4096.0,
+        "event": ""
+      }
+    ],
+    "playEvent": "OnPlay",
+    "stopEvent": "OnStop"
+  },
+  "initialize": {
+    "capacity": 4096,
+    "blocks": [
+      {
+        "type": "Set Lifetime",
+        "enabled": true,
+        "settings": {
+          "min": [
+            0.22,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0.32,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "type": "Set Position (Sphere)",
+        "enabled": true,
+        "settings": {
+          "center": {
+            "operator": 10
+          },
+          "radius": {
+            "operator": 22
+          },
+          "surface": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "type": "Set Velocity (Spherical)",
+        "enabled": true,
+        "settings": {
+          "speed": [
+            0.018,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "type": "Set Size",
+        "enabled": true,
+        "settings": {
+          "min": {
+            "operator": 24
+          },
+          "max": {
+            "operator": 25
+          }
+        }
+      },
+      {
+        "type": "Set Color",
+        "enabled": true,
+        "settings": {
+          "color": {
+            "operator": 20
+          }
+        }
+      }
+    ]
+  },
+  "update": {
+    "blocks": [
+      {
+        "type": "Turbulence",
+        "enabled": true,
+        "settings": {
+          "intensity": [
+            0.1,
+            0,
+            0,
+            0
+          ],
+          "frequency": [
+            8.0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "type": "Linear Drag",
+        "enabled": true,
+        "settings": {
+          "drag": [
+            5.0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "output": {
+    "blend": "Alpha",
+    "texture": "af364ac0801f69c93cfc4163ad2c59b7",
+    "worldSpace": false,
+    "sort": true,
+    "mesh": "",
+    "blocks": [
+      {
+        "type": "Color over Life",
+        "enabled": true,
+        "settings": {
+          "start": [
+            1.0,
+            1.0,
+            1.0,
+            0.88
+          ],
+          "end": [
+            0.3,
+            0.02,
+            0.05,
+            0.0
+          ]
+        }
+      },
+      {
+        "type": "Size over Life",
+        "enabled": true,
+        "settings": {
+          "start": [
+            1.0,
+            0,
+            0,
+            0
+          ],
+          "end": [
+            0.62,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "format": "zengine.material",
+  "version": 1,
+  "name": "Kagune",
+  "shader": "Standard",
+  "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "albedoMap": "6b1f0c2a9d4e4f7a8c3b5e2d1a907f32",
+  "normalMap": "",
+  "normalScale": 1.0,
+  "emission": [
+    1.7,
+    0.55,
+    0.55,
+    1.0
+  ],
+  "emissionMap": "6b1f0c2a9d4e4f7a8c3b5e2d1a907f33",
+  "specular": 0.6,
+  "shininess": 32.0,
+  "metallic": 0.15,
+  "roughness": 0.34,
+  "metallicRoughnessMap": "",
+  "occlusionMap": "",
+  "occlusionStrength": 1.0,
+  "tiling": [
+    1.0,
+    1.0
+  ],
+  "doubleSided": true,
+  "blendMode": "Opaque",
+  "cutoff": 0.5
+}
