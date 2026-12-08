@@ -41,6 +41,31 @@
       "name": "HeadTurn",
       "speed": 1,
       "clip": "81be15fb2a6a85f37668cc4ab3ce6f88#anim7"
+    },
+    {
+      "name": "Bidiba",
+      "speed": 1,
+      "clip": "f2462b0975846f50ad5108db31e682b1#anim0"
+    },
+    {
+      "name": "Booging",
+      "speed": 1,
+      "clip": "4cbf019bb19c2a36c0d7ef5a296833cf#anim0"
+    },
+    {
+      "name": "CryForMe",
+      "speed": 1,
+      "clip": "3dcbb0ff6e6ea6ba01ddf81458f44f33#anim0"
+    },
+    {
+      "name": "Entranced",
+      "speed": 1,
+      "clip": "a9fe1fdc2f91fd7d7ad0c2836624ce13#anim0"
+    },
+    {
+      "name": "HipsDontLie",
+      "speed": 1,
+      "clip": "643ee376af23cef218e891312a2194d0#anim0"
     }
   ]
 }

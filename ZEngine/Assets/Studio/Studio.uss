@@ -15,10 +15,13 @@
     position: absolute; left: 16px; top: 16px; bottom: 16px; width: 372px; padding: 14px 16px;
     background-color: #182a30; border-radius: 14px; color: #edf1ec; flex-direction: column;
 }
-.title { font-size: 22px; color: #f5f1dc; -unity-font-style: bold; margin-bottom: 8px; }
+.title { font-size: 20px; color: #f5f1dc; -unity-font-style: bold; margin-bottom: 4px; }
+
+.historyBar { flex-direction: row; flex-shrink: 0; margin-bottom: 6px; }
+.historyBar .unity-button.historyBtn { flex-grow: 1; flex-basis: 0px; height: 26px; font-size: 12px; margin: 0 2px; padding: 1px 6px; }
 
 .tabs { flex-direction: row; flex-shrink: 0; background-color: #10202a; border-radius: 8px; padding: 2px; margin-bottom: 6px; }
-.tabs .unity-button { flex-grow: 1; flex-basis: 0px; height: 30px; font-size: 14px; background-color: rgba(0, 0, 0, 0); color: #a9c1bc; }
+.tabs .unity-button { flex-grow: 1; flex-basis: 0px; height: 28px; font-size: 13px; padding: 1px 4px; background-color: rgba(0, 0, 0, 0); color: #a9c1bc; }
 .tabs .unity-button:hover { background-color: #233a41; color: #f6f2e5; }
 .tabs .unity-button.selected { background-color: #99c8b6; color: #112629; -unity-font-style: bold; }
 
@@ -53,11 +56,19 @@
 .adjustLine .unity-button.reset { width: 58px; height: 22px; font-size: 12px; margin: 0 0 0 6px; padding: 0; }
 .adjustSlider { height: 20px; margin: 0; }
 
-.dock { flex-shrink: 0; flex-direction: column; margin-top: 8px; border-top-width: 1px; border-top-color: #35545b; padding-top: 6px; }
-.status { height: 18px; color: #b7d4c9; font-size: 12px; -unity-text-align: middle-left; }
-.dirty { height: 16px; color: #f0d58a; font-size: 12px; -unity-text-align: middle-left; }
+.dock { flex-shrink: 0; flex-direction: column; margin-top: 6px; border-top-width: 1px; border-top-color: #35545b; padding-top: 6px; }
+.status { height: 17px; color: #b7d4c9; font-size: 12px; -unity-text-align: middle-left; }
+.dirty { height: 15px; color: #f0d58a; font-size: 11px; -unity-text-align: middle-left; }
+.slotInfo { height: 17px; color: #9fdbcf; font-size: 12px; -unity-font-style: bold; margin-top: 2px; -unity-text-align: middle-left; }
+.slotGrid { flex-direction: column; flex-shrink: 0; margin-top: 3px; margin-bottom: 2px; }
+.slotRow { flex-direction: row; flex-shrink: 0; }
+.slotRow .unity-button.slotBtn { flex-grow: 1; flex-basis: 0px; height: 22px; font-size: 11px; margin: 1px; padding: 0; border-radius: 4px; background-color: #10202a; color: #7e9a98; border-width: 1px; border-color: #243b42; }
+.slotRow .unity-button.slotBtn:hover { background-color: #233a41; color: #f6f2e5; }
+.slotRow .unity-button.slotBtn.filled { background-color: #2c4e55; color: #e9f3ee; border-color: #5b8d8a; -unity-font-style: bold; }
+.slotRow .unity-button.slotBtn.selected { background-color: #99c8b6; color: #112629; border-color: #f5f1dc; -unity-font-style: bold; }
 .footer { flex-direction: row; margin-top: 4px; }
-.footer .unity-button { flex-grow: 1; flex-basis: 0px; height: 34px; font-size: 14px; }
+.footer .unity-button { flex-grow: 1; flex-basis: 0px; height: 32px; font-size: 13px; }
+.footer .unity-button.slotDelete { flex-grow: 0.72; }
 .unity-button.primary { background-color: #99c8b6; color: #112629; -unity-font-style: bold; }
 .unity-button.primary:hover { background-color: #b5ddce; }
 .unity-button.armed, .unity-button.armed:hover { background-color: #d9a066; color: #2a1708; -unity-font-style: bold; }
@@ -75,3 +86,31 @@
 .picker .unity-button.arrow { width: 28px; padding: 0; font-size: 16px; margin: 1px; }
 .value { flex-grow: 1; font-size: 13px; color: #f5f0df; -unity-text-align: middle-center; }
 .unity-button.tool { min-width: 82px; }
+.unity-button.tool.selected { background-color: #99c8b6; color: #112629; -unity-font-style: bold; }
+
+#companionBar { position: absolute; left: 16px; right: 16px; bottom: 16px; flex-direction: column; align-items: center; }
+#companionBar .hint { margin-bottom: 6px; }
+
+.faceTools { flex-direction: row; flex-shrink: 0; margin-top: 2px; }
+.faceTools .unity-button { flex-grow: 1; flex-basis: 0px; }
+.mocapRow { flex-direction: row; align-items: center; flex-shrink: 0; margin-top: 2px; }
+.mocapPicker { flex-direction: row; align-items: center; flex-grow: 1; flex-basis: 0px; background-color: #10202a; border-radius: 8px; padding: 1px; margin-right: 4px; }
+.mocapPicker .unity-button.arrow { width: 26px; padding: 0; font-size: 15px; margin: 1px; }
+.mocapBtn { width: 78px; flex-shrink: 0; }
+.mocapBtn.selected { background-color: #99c8b6; color: #112629; -unity-font-style: bold; }
+.faceRow { flex-shrink: 0; padding: 3px 6px 4px 2px; border-bottom-width: 1px; border-bottom-color: rgba(53, 84, 91, 0.35); }
+.faceName { color: #d5e2de; font-size: 13px; flex-grow: 1; }
+.faceRow.changed .faceName { color: #f5e9b8; -unity-font-style: bold; }
+.faceTag { font-size: 10px; color: #6e9296; margin-top: -2px; margin-bottom: 2px; }
+.faceValue { width: 42px; color: #a5dfd1; font-size: 12px; -unity-text-align: middle-right; }
+.adjustLine .unity-button.faceReset { width: 26px; height: 20px; font-size: 11px; margin: 0 0 0 6px; padding: 0; }
+
+.poseCard { flex-shrink: 0; padding: 4px 6px 5px 4px; margin-top: 4px; background-color: rgba(16, 32, 42, 0.55); border-radius: 6px; border-width: 1px; border-color: rgba(53, 84, 91, 0.45); }
+.poseCard.changed { border-color: rgba(240, 213, 138, 0.55); }
+.poseCardHeader { flex-direction: row; align-items: center; height: 22px; margin-bottom: 1px; }
+.poseJointTitle { font-size: 13px; color: #9fdbcf; -unity-font-style: bold; flex-grow: 1; }
+.poseCard.changed .poseJointTitle { color: #f5e9b8; }
+.poseCardHeader .unity-button.poseJointReset { width: 52px; height: 20px; font-size: 11px; margin: 0; padding: 0; }
+.poseAxis { flex-shrink: 0; padding-top: 1px; }
+.poseAxisName { font-size: 12px; color: #c9d8d5; flex-grow: 1; }
+.poseAxis.changed .poseAxisName { color: #f5e9b8; }

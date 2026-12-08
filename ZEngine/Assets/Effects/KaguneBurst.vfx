@@ -1,0 +1,241 @@
+{
+  "format": "zengine.vfx",
+  "version": 1,
+  "properties": [
+    {
+      "name": "Center",
+      "type": "Vector3",
+      "value": [
+        0.0,
+        0.03,
+        -0.056,
+        0.0
+      ]
+    },
+    {
+      "name": "ColorCore",
+      "type": "Color",
+      "value": [
+        3.2,
+        0.12,
+        0.2,
+        1.0
+      ]
+    },
+    {
+      "name": "Scale",
+      "type": "Float",
+      "value": [
+        1.55,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "operators": [
+    {
+      "type": "Multiply",
+      "valueType": "Float",
+      "inputs": {
+        "a": [
+          0.006,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "b": {
+          "property": "Scale"
+        }
+      }
+    },
+    {
+      "type": "Multiply",
+      "valueType": "Float",
+      "inputs": {
+        "a": [
+          0.019,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "b": {
+          "property": "Scale"
+        }
+      }
+    }
+  ],
+  "spawn": {
+    "rate": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bursts": [
+      {
+        "time": 0.0,
+        "count": 110.0,
+        "event": ""
+      }
+    ],
+    "playEvent": "OnPlay",
+    "stopEvent": "OnStop"
+  },
+  "initialize": {
+    "capacity": 128,
+    "blocks": [
+      {
+        "type": "Set Lifetime",
+        "enabled": true,
+        "settings": {
+          "min": [
+            0.28,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            0.85,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "type": "Set Position (Sphere)",
+        "enabled": true,
+        "settings": {
+          "center": {
+            "property": "Center"
+          },
+          "radius": [
+            0.014,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "surface": [
+            0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "type": "Set Velocity Random",
+        "enabled": true,
+        "settings": {
+          "min": [
+            -0.85,
+            -0.55,
+            -0.85,
+            0.0
+          ],
+          "max": [
+            0.85,
+            1.05,
+            0.85,
+            0.0
+          ]
+        }
+      },
+      {
+        "type": "Set Size",
+        "enabled": true,
+        "settings": {
+          "min": {
+            "operator": 0
+          },
+          "max": {
+            "operator": 1
+          }
+        }
+      },
+      {
+        "type": "Set Color",
+        "enabled": true,
+        "settings": {
+          "color": {
+            "property": "ColorCore"
+          }
+        }
+      }
+    ]
+  },
+  "update": {
+    "blocks": [
+      {
+        "type": "Force",
+        "enabled": true,
+        "settings": {
+          "force": [
+            0.0,
+            -1.5,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "type": "Linear Drag",
+        "enabled": true,
+        "settings": {
+          "drag": [
+            2.4,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    ]
+  },
+  "output": {
+    "blend": "Additive",
+    "texture": "e856d9145e08aafd38dcce1c30360df8",
+    "worldSpace": true,
+    "sort": false,
+    "mesh": "",
+    "blocks": [
+      {
+        "type": "Color over Life",
+        "enabled": true,
+        "settings": {
+          "start": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.5,
+            0.5,
+            0.5,
+            0.0
+          ]
+        }
+      },
+      {
+        "type": "Size over Life",
+        "enabled": true,
+        "settings": {
+          "start": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "end": [
+            0.1,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    ]
+  }
+}

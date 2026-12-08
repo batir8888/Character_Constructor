@@ -26,9 +26,32 @@
       "enabled": true
     }
   ],
-  "buildTarget": 0,
-  "scriptingBackend": 1,
-  "buildOutput": "C:\\Users\\arvin\\Documents\\Character_Constructor\\ZEngine\\Build\\Windows",
+  "activeBuildProfile": "Windows JIT",
+  "buildProfiles": [
+    {
+      "name": "Linux",
+      "target": "linux"
+    },
+    {
+      "name": "Web",
+      "target": "web",
+      "webMultithreading": true
+    },
+    {
+      "name": "Windows JIT",
+      "target": "windows"
+    },
+    {
+      "name": "Windows AOT",
+      "target": "windows",
+      "scriptingBackend": "aot"
+    },
+    {
+      "name": "WebAOT",
+      "target": "web",
+      "scriptingBackend": "aot"
+    }
+  ],
   "maxRealVoices": 32,
   "gravity": [
     0.0,

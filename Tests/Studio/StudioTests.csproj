@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <BaseIntermediateOutputPath>obj\</BaseIntermediateOutputPath>
+    <OutputPath>bin\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\ZEngine\Assets\Scripts\StudioSnapshot.cs" Link="StudioSnapshot.cs" />
+    <Compile Include="..\..\ZEngine\Assets\Scripts\UndoHistory.cs" Link="UndoHistory.cs" />
+    <Compile Include="..\..\ZEngine\Assets\Scripts\ModelSlotStore.cs" Link="ModelSlotStore.cs" />
+    <Compile Include="..\..\ZEngine\Assets\Scripts\PoseCatalog.cs" Link="PoseCatalog.cs" />
+  </ItemGroup>
+</Project>

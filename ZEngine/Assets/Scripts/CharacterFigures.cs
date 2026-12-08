@@ -77,14 +77,15 @@ public partial class CharacterStudio
         dynamics.AddSoftTissue(bones.gameObject, new float3(0, .0610f, 0), new float3(0, .0794f, 0));
         second.SetActive(false);
         figureChoice = new ChoiceGroup(root, "figureChoices", figureNames, ChooseFigure);
-        secondTopChoice = new ChoiceGroup(root, "animeTopChoices", secondTops, i => { secondTop = i; Refresh(); });
+        secondTopChoice = new ChoiceGroup(root, "animeTopChoices", secondTops, i => { secondTop = i; Refresh(); CommitHistory(label: "Верх (Аниме)"); });
         secondBottomChoice = new ChoiceGroup(root, "animeBottomChoices", secondBottoms,
-            i => { secondBottom = i; Refresh(); });
+            i => { secondBottom = i; Refresh(); CommitHistory(label: "Низ (Аниме)"); });
         secondUnderwearChoice = new ChoiceGroup(root, "animeUnderwearChoices", underwearOptions, i =>
         {
             secondUnderwear = i;
             values["status"].text = i < 2 && !SecondBraShown && !SecondBriefsShown ? "Бельё видно без верха и низа" : "";
             Refresh();
+            CommitHistory(label: "Бельё (Аниме)");
         });
     }
 
@@ -95,6 +96,7 @@ public partial class CharacterStudio
         Play();
         Refresh();
         values["status"].text = "";
+        CommitHistory(label: "Персонаж: " + figureNames[figure]);
     }
 
     // Puts a character on the stand.
@@ -142,24 +144,5 @@ public partial class CharacterStudio
         foreach (var (r, material) in secondSkin)
             r.color = material switch { "Кожа" or "Ногти" => skinTint, "Радужка" => Dye("eyes"), _ => Color.white };
         if (Second) hintText.text = "Тяните модель — поворот  ·  колесо — масштаб  ·  при увеличении тяните вверх и вниз";
-    }
-
-    void SaveFigure()
-    {
-        PlayerPrefs.SetInt(Pref + "figure", figure);
-        PlayerPrefs.SetInt(Pref + "animeTop", secondTop);
-        PlayerPrefs.SetInt(Pref + "animeBottom", secondBottom);
-        PlayerPrefs.SetInt(Pref + "animeUnderwear", secondUnderwear);
-        PlayerPrefs.SetFloat(Pref + "animeHeight", secondHeight);
-    }
-
-    // Looks saved before there was a second character show the main one, dressed.
-    void LoadFigure()
-    {
-        secondHeight = Math.Clamp(PlayerPrefs.GetFloat(Pref + "animeHeight", 1), .85f, 1.15f);
-        secondTop = Math.Clamp(PlayerPrefs.GetInt(Pref + "animeTop", 0), 0, secondTops.Length - 1);
-        secondBottom = Math.Clamp(PlayerPrefs.GetInt(Pref + "animeBottom", 0), 0, secondBottoms.Length - 1);
-        secondUnderwear = Math.Clamp(PlayerPrefs.GetInt(Pref + "animeUnderwear", 0), 0, underwearOptions.Length - 1);
-        ShowFigure(Math.Clamp(PlayerPrefs.GetInt(Pref + "figure", 0), 0, figureNames.Length - 1));
     }
 }

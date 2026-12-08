@@ -49,7 +49,7 @@ public partial class CharacterStudio
         knitRoom = stockings.Room;
         mainHead = Bone(rig.transform, "Head");
         secondHead = second == null ? null : Bone(second.transform, "Head");
-        shadingChoice = new ChoiceGroup(root, "shadingChoices", shadings, i => { ChooseShading(i); Refresh(); });
+        shadingChoice = new ChoiceGroup(root, "shadingChoices", shadings, i => { ChooseShading(i); Refresh(); CommitHistory(label: "Стиль: " + shadings[shading]); });
     }
 
     static Transform? Bone(Transform from, string name)

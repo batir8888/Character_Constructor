@@ -25,19 +25,17 @@ public partial class CharacterStudio : MonoBehaviour
         : name==SecondTop ? 0x2C4670 : name==SecondShorts ? 0x2A2C34 : 0xFFFFFF;
     static Color FromRgb(int rgb) => new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
     ColorField[] swatches = Array.Empty<ColorField>();
-    readonly string[] clips = { "Idle", "Walk", "Squat", "Jump", "Sprint", "Wave", "Grip", "HeadTurn" };
-    readonly string[] motions = { "Стойка", "Шаг", "Присед", "Прыжок", "Спринт", "Взмах рукой", "Поворот", "Повороты головы" };
+    readonly string[] clips = { "Idle", "Walk", "Squat", "Jump", "Sprint", "Wave", "Grip", "HeadTurn", "Bidiba", "Booging", "CryForMe", "Entranced", "HipsDontLie" };
+    readonly string[] motions = { "Стойка", "Шаг", "Присед", "Прыжок", "Спринт", "Взмах рукой", "Поворот", "Повороты головы", "Bidiba", "Booging", "Cry For Me", "Entranced", "Hips Don't Lie" };
     // Indices of the garments of each switch; the position after the last one means "none".
     int[] topItems = Array.Empty<int>(), bottomItems = Array.Empty<int>();
     string[] tops = Array.Empty<string>(), bottoms = Array.Empty<string>();
-    // The looks saved before garments had identifiers stored positions in these lists.
-    static readonly string[] formerTops = { "Tee", "Shirt" }, formerBottoms = { "Shorts", "Jeans" };
     readonly string[] underwearOptions = { "Комплект", "Только трусы", "Без белья" };
     readonly string[] stockingOptions = { "Без чулок", "Чулки" };
     readonly string[] palettes = { "Оригинал", "Терракота", "Графит" };
     readonly string[] skinTones = { "Исходный", "Тёплый", "Тёмный" };
     readonly string[] views = { "Весь рост", "Лицо", "Одежда", "Ноги" };
-    static readonly string[] tabNames = { "Образ", "Одежда" };
+    static readonly string[] tabNames = { "Образ", "Одежда", "Поза", "Эмоции" };
     // Presets offered next to each colour field. Hair, underwear and stockings take them as they are; the other
     // dyes multiply the colour of the model, so their presets are shades: warm, cool, rose, darker.
     static readonly int[] garmentPresets = { 0xFFC49C, 0xA8C4FF, 0xFFA8BC, 0x8C8C8C };
@@ -85,6 +83,7 @@ public partial class CharacterStudio : MonoBehaviour
     bool draggingStand;
     float lastPointerX;
     Animator mainAnimator = null!;
+    AudioSource motionAudio;
     VisualElement interfaceRoot = null!;
     Slider heightControl = null!;
     Button pauseButton = null!;
@@ -108,6 +107,7 @@ public partial class CharacterStudio : MonoBehaviour
         bra = rig.transform.Find("Underwear_Bra")!.gameObject;
         briefs = rig.transform.Find("Underwear_Briefs")!.gameObject;
         mainAnimator = model.GetComponent<Animator>()!;
+        motionAudio = GetComponent<AudioSource>();
         cameraObject = GameObject.Find("Main Camera")!;
         shapes = new CharacterShapes(Path.Combine(Application.dataPath,"Character"));
         var wardrobe = shapes.Garments;
@@ -142,7 +142,7 @@ public partial class CharacterStudio : MonoBehaviour
         // presses more than its straps and cups, the waist of the briefs more than the leg openings.
         skinPress=new SkinPress(rig.transform.Find("Body")!.gameObject.GetComponentsInChildren<SkinnedMeshRenderer>(true),
             new[]{Underwear(bra,.7495f,.45f,1f),Underwear(briefs,.598f,1f,.7f,parting:.024f)},stockings.Squeeze);
-        gameObject.AddComponent<LateStep>().Step=()=>{folds.Tick();dynamics.Tick();FollowStockings();FollowFigure();FollowKagune();};
+        gameObject.AddComponent<LateStep>().Step=()=>{ApplyCustomPose();folds.Tick();TickCompanionLook();dynamics.Tick();FollowStockings();FollowFigure();FollowKagune();TickFace();};
         var root = GetComponent<UIDocument>()!.rootVisualElement!;
         foreach (string key in new[]{"motion","height","status"})
             values[key] = root.Q<Label>(key)!;
@@ -166,43 +166,53 @@ public partial class CharacterStudio : MonoBehaviour
         // The brows are too dark for a preset to show.
         BodyColor("detailColors","brows","Брови",Array.Empty<int>());
         BodyColor("detailColors","nails","Ногти",nailPresets);
-        ChoiceGroup Choice(string container,string[] options,Action<int> set) =>
-            new(root,container,options,i=>{ set(i); Refresh(); });
+        ChoiceGroup Choice(string container,string[] options,Action<int> set,bool record=true,string label="") =>
+            new(root,container,options,i=>{ set(i); Refresh(); if(record) CommitHistory(label:label); });
         garmentSliders=new GarmentSliders(root,shapes,Adjust);
         garmentSliders.Sync();
-        toneChoice=Choice("toneChoices",skinTones,i=>tone=i);
-        hairChoice=Choice("hairChoices",hairLabels,i=>hairstyle=i);
-        topChoice=Choice("topChoices",tops,i=>top=i);
-        bottomChoice=Choice("bottomChoices",bottoms,i=>bottom=i);
+        toneChoice=Choice("toneChoices",skinTones,i=>tone=i,label:"Тон кожи");
+        hairChoice=Choice("hairChoices",hairLabels,i=>hairstyle=i,label:"Причёска");
+        topChoice=Choice("topChoices",tops,i=>top=i,label:"Верх");
+        bottomChoice=Choice("bottomChoices",bottoms,i=>bottom=i,label:"Низ");
         underwearChoice=Choice("underwearChoices",underwearOptions,i=>{
             underwear=i;
             values["status"].text=i<2 && !BraShown && !BriefsShown ? "Бельё видно без верха и низа" : "";
-        });
-        paletteChoice=Choice("paletteChoices",palettes,i=>palette=i);
-        stockingChoice=Choice("stockingChoices",stockingOptions,i=>{pulling=false;hosiery=i;});
+        },label:"Бельё");
+        paletteChoice=Choice("paletteChoices",palettes,i=>palette=i,label:"Палитра");
+        stockingChoice=Choice("stockingChoices",stockingOptions,i=>{pulling=false;hosiery=i;},label:"Чулки");
         stockingTools=root.Q<VisualElement>("stockingTools")!;
         mendButton=root.Q<Button>("mend")!;
         hintText=root.Q<Label>("hint")!;
-        Hook("mend",()=>{pulling=false;stockings.Mend();Refresh();values["status"].text="Чулки целые";});
-        viewChoice=Choice("viewChoices",views,i=>{view=i;zoom=1;pan=0;});
-        pages=new[]{"pageLook","pageWardrobe"}.Select(n=>root.Q<VisualElement>(n)!).ToArray();
+        Hook("mend",()=>{pulling=false;stockings.Mend();Refresh();values["status"].text="Чулки целые";CommitHistory(label:"Зашить чулки");});
+        viewChoice=Choice("viewChoices",views,i=>{view=i;zoom=1;pan=0;},record:false);
+        pages=new[]{"pageLook","pageWardrobe","pagePose","pageEmotions"}.Select(n=>root.Q<VisualElement>(n)!).ToArray();
         tabs=new ChoiceGroup(root,"tabs",tabNames,ShowTab);
         void Cycle(string id, string[] options, Func<int> get, Action<int> set)
         {
             void Step(int delta) { set((get()+options.Length+delta)%options.Length); Refresh(); }
             Hook(id+"Prev",()=>Step(-1)); Hook(id+"Next",()=>Step(1));
         }
-        Cycle("motion",motions,()=>motion,i=>{motion=i; Play();});
+        Cycle("motion",motions,()=>motion,i=>{
+            motion=i;
+            if(customPoseEnabled){
+                customPoseEnabled=false;
+                RestoreRigBase(ActivePoseRig);
+                SyncPoseUi();
+                CommitHistory(label:"Анимация");
+            }
+            Play();
+        });
         // The empty room around the toolbar still turns the model.
-        foreach(string bar in new[]{"viewbar","hintbar"}) root.Q<VisualElement>(bar)!.pickingMode=PickingMode.Ignore;
+        foreach(string bar in new[]{"viewbar","hintbar","companionBar"}) root.Q<VisualElement>(bar)!.pickingMode=PickingMode.Ignore;
         root.Q<VisualElement>("hintbar")!.Q<Label>()!.pickingMode=PickingMode.Ignore;
+        root.Q<VisualElement>("companionBar")!.Q<Label>()!.pickingMode=PickingMode.Ignore;
         var surface=root.Q<VisualElement>("turntableSurface")!;
         surface.RegisterCallback<PointerDownEvent>(e=>{
             if(e.button!=0) return;
             lastPointerX=Input.mousePosition.x;
             lastPointerY=Input.mousePosition.y;
             // A press on a stocking takes hold of it, anywhere else turns the stand.
-            if(hosiery==1)
+            if(hosiery==1 && !companionMode)
             {
                 var ray=PointerRay();
                 if(stockings.Grab(ray.origin,ray.direction)){pulling=true;pullTorn=false;return;}
@@ -210,29 +220,34 @@ public partial class CharacterStudio : MonoBehaviour
             draggingStand=true;
         });
         surface.RegisterCallback<WheelEvent>(e=>{
-            if(e.delta.y!=0) Zoom(e.delta.y<0 ? 1.15f : 1/1.15f, e.position.y/InterfaceHeight());
+            if(!companionMode && e.delta.y!=0) Zoom(e.delta.y<0 ? 1.15f : 1/1.15f, e.position.y/InterfaceHeight());
         });
         pauseButton=root.Q<Button>("pause")!;
-        Hook("pause",()=>{paused=!paused; animator.speed=paused?0:1; Refresh();});
+        Hook("pause",TogglePause);
         Hook("resetView",()=>{angle=-14;zoom=1;pan=0;Frame();});
-        Hook("save",Save);
-        confirmLoad=new ConfirmButton(loadButton,"Заменить образ?",()=>Look()!=savedLook,Load);
+        Hook("save",SaveActiveSlot);
+        confirmLoad=new ConfirmButton(loadButton,"Заменить образ?",()=>studioInitialized && Look()!=savedLook,LoadActiveSlot);
         heightControl=root.Q<Slider>("heightSlider")!;
         heightControl.lowValue=.85f; heightControl.highValue=1.15f;
-        heightControl.RegisterValueChangedCallback<float>(e=>{ChangeHeight(e.newValue); SetHeight(); Frame(); ShowSaveState();});
+        heightControl.RegisterValueChangedCallback<float>(e=>{ChangeHeight(e.newValue); SetHeight(); Frame(); ShowSaveState(); CommitHistory("slider:height","Рост");});
         values["softBreastValue"]=root.Q<Label>("softBreastValue")!;
         values["softGluteValue"]=root.Q<Label>("softGluteValue")!;
         breastControl=root.Q<Slider>("softBreast")!;gluteControl=root.Q<Slider>("softGlute")!;
-        breastControl.RegisterValueChangedCallback<float>(e=>{softBreast=e.newValue;SetSoftness();ShowSaveState();});
-        gluteControl.RegisterValueChangedCallback<float>(e=>{softGlute=e.newValue;SetSoftness();ShowSaveState();});
+        breastControl.RegisterValueChangedCallback<float>(e=>{softBreast=e.newValue;SetSoftness();ShowSaveState();CommitHistory("slider:softBreast","Колыхание груди");});
+        gluteControl.RegisterValueChangedCallback<float>(e=>{softGlute=e.newValue;SetSoftness();ShowSaveState();CommitHistory("slider:softGlute","Колыхание ягодиц");});
         interfaceRoot=root;
         SetUpFigures(root);
         SetUpShading(root);
         // After the shading and the body shapes, which collect the renderers of the model.
         SetUpKagune(root);
         shapeRenderer.ApplyAll();
-        savedLook=Look();
-        Play(); Refresh(); ShowTab(0);
+        Play();
+        SetUpPose(root);
+        SetUpFace(root);
+        Refresh(); ShowTab(0);
+        SetUpHistoryAndSlots(root);
+        ApplyQaOverrideIfRequested();
+        SetUpCompanion(root);
     }
     void ShowTab(int index)
     {
@@ -249,6 +264,7 @@ public partial class CharacterStudio : MonoBehaviour
             dyes[slot]=FromRgb(rgb);
             field.SetValueWithoutNotify(dyes[slot]);
             Refresh();
+            CommitHistory(label:"Цвет");
         }
         int original=DefaultRgb(dyeNames[slot]);
         dyeButtons[slot]=presets.Prepend(original).Select((rgb,i)=>{
@@ -263,6 +279,7 @@ public partial class CharacterStudio : MonoBehaviour
         field.RegisterValueChangedCallback<Color>(e=>{
             dyes[slot]=new Color(e.newValue.r,e.newValue.g,e.newValue.b,1);
             Refresh();
+            CommitHistory("color:"+dyeNames[slot],"Цвет");
         });
         row.Add(field);
         root.Q<VisualElement>(container)!.Add(row);
@@ -274,18 +291,17 @@ public partial class CharacterStudio : MonoBehaviour
         shapes.Edit(name,value);
         shapeRenderer.Apply(name);
         ShowSaveState();
+        CommitHistory("garment:"+name,"Посадка");
     }
     static int Rgb(Color color) { Color32 c=color; return (c.r<<16)|(c.g<<8)|c.b; }
-    // Everything that belongs to the look itself; the camera, the pose and the motion do not count.
-    string Look() => string.Join("|",
-        new[]{top,bottom,palette,tone,underwear,hairstyle,hosiery,(int)MathF.Round(height*1000),
-                (int)MathF.Round(softBreast*1000),(int)MathF.Round(softGlute*1000),shading,figure,secondTop,secondBottom,secondUnderwear,(int)MathF.Round(secondHeight*1000),kaguneChoice}
-            .Concat(shapes.Adjustments.Select(n=>(int)MathF.Round(shapes.Value(n)*1000)))
-            .Concat(dyes.Select(Rgb))) + "|" + stockings.Save();
+    // Everything that belongs to the look itself; the camera and motion do not count.
+    string Look() => studioInitialized ? CaptureSnapshot().Signature() : "";
     void ShowSaveState()
     {
+        if(!studioInitialized) return;
         dirtyLabel.text=Look()!=savedLook ? "Есть несохранённые изменения" : "";
-        loadButton.SetEnabled(PlayerPrefs.GetString(Pref+"look","").Length>0);
+        loadButton.SetEnabled(slotStore.HasSlot(activeSlot));
+        deleteSlotButton.SetEnabled(slotStore.HasSlot(activeSlot));
         confirmLoad.Disarm();
     }
     // The garments worn, by their identifiers.
@@ -326,8 +342,58 @@ public partial class CharacterStudio : MonoBehaviour
         skinPress.Wear(BraPiece,BraShown);
         skinPress.Wear(BriefsPiece,BriefsShown,top<topItems.Length || skirt ? 0 : 1,skirt ? 0 : 1);
     }
-    void OnDestroy() => dynamics?.Dispose();
-    void Play(float at=0) { dynamics.Reset(); animator.Play(clips[motion],at); animator.speed=paused?0:1; }
+    static readonly Dictionary<string, string> motionAudioClips = new()
+    {
+        ["Bidiba"] = "5483016a226495cbda1a3fd12e1d7561",
+        ["Booging"] = "7f4f69bb5b9d8ebc31bed85fd3a988a8",
+        ["CryForMe"] = "78017ed3036b96918d5574e39c279d14",
+        ["Entranced"] = "13d4652a0a0d3208f53bc4cdeea901e5",
+        ["HipsDontLie"] = "d278d83817acbed29c051e351af579e6",
+    };
+    void OnDestroy() { DisposeCompanion(); motionAudio?.Stop(); dynamics?.Dispose(); }
+    bool MotionHasAudio => motionAudioClips.ContainsKey(clips[motion]);
+    void ApplyAudioMute()
+    {
+        if (motionAudio != null) motionAudio.mute = paused || (companionMode && companionMuted);
+    }
+    void SyncMotionAudio()
+    {
+        if (motionAudio == null) return;
+        motionAudio.Stop();
+        motionAudio.pitch = 1f;
+        ApplyAudioMute();
+        if (!paused && motionAudioClips.TryGetValue(clips[motion], out string clipGuid))
+        {
+            if (motionAudio.clip != clipGuid) motionAudio.clip = clipGuid;
+            motionAudio.Play();
+        }
+    }
+    // ZEngine AudioSource has no Pause/UnPause API; pitch = 0 holds the sample cursor in place (step = 0),
+    // and mute = true silences the held sample with a smooth ramp so resume continues from the exact point.
+    void UpdateMotionAudioPause()
+    {
+        if (motionAudio == null) return;
+        if (!MotionHasAudio) { motionAudio.Stop(); return; }
+        if (paused)
+        {
+            if (motionAudio.isPlaying)
+            {
+                motionAudio.pitch = 0f;
+                motionAudio.mute = true;
+            }
+        }
+        else
+        {
+            motionAudio.pitch = 1f;
+            ApplyAudioMute();
+            if (!motionAudio.isPlaying) SyncMotionAudio();
+        }
+    }
+    void Play(float at=0)
+    {
+        if(customPoseEnabled) { EnterPoseBase(); return; }
+        dynamics.Reset(); animator.Play(clips[motion],at); animator.speed=paused?0:1; SyncMotionAudio(); SyncMotionFace(at);
+    }
     void SetHeight()
     {
         // Each character's dynamics follow its own height in metres, whoever is on the stand.
@@ -429,6 +495,7 @@ public partial class CharacterStudio : MonoBehaviour
     }
     void Frame()
     {
+        if (companionMode) { FrameCompanion(); return; }
         RotateStand();
         var cam = cameraObject.GetComponent<Camera>()!;
         float grow=Math.Max(1,Height)*Standard;
@@ -467,9 +534,20 @@ public partial class CharacterStudio : MonoBehaviour
     {
         // The time of the game stands still on pause (CharacterDynamics), so the interface runs on its own.
         if (cameraObject==null || confirmLoad==null) return;
+        if (companionMode)
+        {
+            TickCompanion();
+            if (companionNative) return;
+        }
+        else if (Input.GetKeyDown(KeyCode.F9))
+        {
+            SetCompanionMode(true);
+            return;
+        }
         confirmLoad.Tick(Time.unscaledDeltaTime);
+        TickHistoryAndSlots();
         bool control=Input.GetKey(KeyCode.LeftControl)||Input.GetKey(KeyCode.RightControl);
-        if(control && Input.GetKeyDown(KeyCode.S))Save();
+        if(!companionMode && control && Input.GetKeyDown(KeyCode.S))SaveActiveSlot();
         float dir=(Input.GetKey(KeyCode.RightArrow)?1:0)-(Input.GetKey(KeyCode.LeftArrow)?1:0);
         float rotation=dir*Time.unscaledDeltaTime*75;
         if(draggingStand){
@@ -507,109 +585,13 @@ public partial class CharacterStudio : MonoBehaviour
         pulling=false;stockings.Release();
         values["status"].text=pullTorn ? "Чулок порван" : "";
         ShowSaveState();
+        if(pullTorn) CommitHistory(label:"Порван чулок");
     }
-    // PlayerPrefs.GetString has a 1024-byte native reply buffer in this SDK.
-    // Keep the entire look in the same preference save, including large fields.
-    static void StoreText(string name,string text)
-    {
-        string key=Pref+name;
-        var bytes=System.Text.Encoding.UTF8.GetBytes(text);
-        int previous=PlayerPrefs.GetInt(key+".chunks",0),count=0;
-        if(bytes.Length<=900)PlayerPrefs.SetString(key,text);
-        else
-        {
-            string encoded=Convert.ToBase64String(bytes);
-            count=(encoded.Length+899)/900;
-            for(int i=0;i<count;i++)PlayerPrefs.SetString(key+"."+i,encoded.Substring(900*i,Math.Min(900,encoded.Length-900*i)));
-            PlayerPrefs.SetString(key,"");
-        }
-        PlayerPrefs.SetInt(key+".chunks",count);
-        for(int i=count;i<Math.Min(previous,256);i++)PlayerPrefs.DeleteKey(key+"."+i);
-    }
-
-    static string ReadText(string name)
-    {
-        string key=Pref+name;int count=PlayerPrefs.GetInt(key+".chunks",0);
-        if(count==0)return PlayerPrefs.GetString(key,"");
-        if(count<0 || count>256)return "";
-        var encoded=new System.Text.StringBuilder(count*900);
-        for(int i=0;i<count;i++)encoded.Append(PlayerPrefs.GetString(key+"."+i,""));
-        try{return System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(encoded.ToString()));}
-        catch(FormatException){return "";}
-    }
-
-    void Save()
-    {
-        int[] settings={AdjustedLook,top,bottom,palette,tone,motion,view};
-        PlayerPrefs.SetString(Pref+"hair",hairstyle<hairMeshes.Length ? hairMeshes[hairstyle].name : "");
-        StoreText("shapes",shapes.Save());
-        PlayerPrefs.SetString(Pref+"look",string.Join(",",settings));
-        PlayerPrefs.SetString(Pref+"outfit",Chosen(topItems,top)+","+Chosen(bottomItems,bottom));
-        PlayerPrefs.SetFloat(Pref+"height",height); PlayerPrefs.SetFloat(Pref+"angle",angle);
-        PlayerPrefs.SetFloat(Pref+"softBreast",softBreast); PlayerPrefs.SetFloat(Pref+"softGlute",softGlute);
-        PlayerPrefs.SetInt(Pref+"underwear",underwear);
-        PlayerPrefs.SetInt(Pref+"stockings",hosiery);
-        StoreText("tears",stockings.Save());
-        SaveFigure();
-        SaveKagune();
-        PlayerPrefs.SetInt(Pref+"shading",shading);
-        for(int i=0;i<dyes.Length;i++) {
-            Color32 c=dyes[i]; PlayerPrefs.SetInt(Pref+dyeNames[i],(c.r<<16)|(c.g<<8)|c.b);
-        }
-        PlayerPrefs.Save(); values["status"].text="Образ сохранён";
-        savedLook=Look();ShowSaveState();
-    }
-    // The first number of a saved look named its silhouette while the body could be shaped. Only the fourth,
-    // «Свой», had slider values of its own, those of the clothes among them; it is the one written now.
-    const int AdjustedLook=3;
     // Identifier of the garment a switch stands on, empty for "none".
     string Chosen(int[] items,int position) => position<items.Length ? shapes.Garments[items[position]].id : "";
     int Position(int[] items,string id)
     {
         int found=Array.FindIndex(items,i=>shapes.Garments[i].id==id);
         return found<0 ? items.Length : found;
-    }
-    static string Former(string[] list,int position) => position<list.Length ? list[position] : "";
-    void Load()
-    {
-        var parts=PlayerPrefs.GetString(Pref+"look","").Split(',');
-        int[] limits={AdjustedLook+1,tops.Length,bottoms.Length,palettes.Length,skinTones.Length,motions.Length,views.Length};
-        var result=new int[limits.Length];
-        if(parts.Length!=result.Length){values["status"].text="Нет сохранённого образа"; return;}
-        for(int i=0;i<result.Length;i++)
-            if(!int.TryParse(parts[i],out result[i])||result[i]<0||result[i]>=limits[i]){
-                values["status"].text="Не удалось прочитать образ"; return;
-            }
-        var outfit=PlayerPrefs.GetString(Pref+"outfit","").Split(',');
-        string savedTop=outfit.Length==2 ? outfit[0] : Former(formerTops,result[1]);
-        string savedBottom=outfit.Length==2 ? outfit[1] : Former(formerBottoms,result[2]);
-        result[1]=Position(topItems,savedTop);result[2]=Position(bottomItems,savedBottom);
-        shapes.Restore(result[0]==AdjustedLook ? ReadText("shapes") : "");
-        shapeRenderer.ApplyAll();
-        (top,bottom,palette,tone,motion,view)=(result[1],result[2],result[3],result[4],result[5],result[6]);
-        height=Math.Clamp(PlayerPrefs.GetFloat(Pref+"height",1),.85f,1.15f);
-        // Looks saved before the springs could be set get the defaults.
-        softBreast=Math.Clamp(PlayerPrefs.GetFloat(Pref+"softBreast",DefaultBreast),0,1);
-        softGlute=Math.Clamp(PlayerPrefs.GetFloat(Pref+"softGlute",DefaultGlute),0,1);
-        // Looks saved before hair was introduced have a bare head.
-        string savedHair=PlayerPrefs.GetString(Pref+"hair","");
-        int hairIndex=Array.FindIndex(hairMeshes,o=>o.name==savedHair);
-        hairstyle=hairIndex<0 ? hairMeshes.Length : hairIndex;
-        // Looks saved before underwear was introduced get the full set.
-        underwear=Math.Clamp(PlayerPrefs.GetInt(Pref+"underwear",0),0,underwearOptions.Length-1);
-        // Looks saved before stockings were introduced go without them.
-        pulling=false;
-        hosiery=Math.Clamp(PlayerPrefs.GetInt(Pref+"stockings",0),0,stockingOptions.Length-1);
-        stockings.Restore(ReadText("tears"));
-        for(int i=0;i<dyes.Length;i++) {
-            dyes[i]=FromRgb(PlayerPrefs.GetInt(Pref+dyeNames[i],DefaultRgb(dyeNames[i])));
-            swatches[i].SetValueWithoutNotify(dyes[i]);
-        }
-        LoadFigure();
-        LoadKagune();
-        // Looks saved before there was a cel shaded one are realistic.
-        ChooseShading(Math.Clamp(PlayerPrefs.GetInt(Pref+"shading",0),0,shadings.Length-1));
-        angle=PlayerPrefs.GetFloat(Pref+"angle",-9); zoom=1; pan=0; Play(); Refresh(); garmentSliders.Sync(); values["status"].text="Образ восстановлен";
-        savedLook=Look();ShowSaveState();
     }
 }

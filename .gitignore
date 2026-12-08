@@ -11,7 +11,9 @@ __pycache__/
 Character_Constructor_model.blend
 ZZZ_Ponytail_Hair.blend
 
-# Результаты прогонов проверок
+# Результаты прогонов проверок и артефакты сборки тестов
 Tests/Wardrobe/out/
+Tests/Studio/bin/
+Tests/Studio/obj/
 
 # Кэш, сборка и журналы ZEngine описаны в ZEngine/.gitignore

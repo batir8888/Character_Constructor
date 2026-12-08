@@ -6,6 +6,8 @@ using ZEngine.VFX;
 // Tokyo Ghoul Rinkaku kagune built entirely from GPU particle systems (VisualEffect) attached to the main
 // character's lower back (Spine): four sculpted, writhing crimson-obsidian tentacles with a pulsing incandescent
 // RC-cell core, a lower-back emergence aura, and world-space floating RC embers.
+// The embers and the aura also escort the mesh kagune (Kagune.cs), along its own tentacles, with sprays of RC cells
+// where it breaks out of the back and where its points strike.
 internal sealed class KaguneParticles
 {
     const int Count = 4;
@@ -54,8 +56,11 @@ internal sealed class KaguneParticles
     readonly VisualEffect?[] cores = new VisualEffect?[Count];
     readonly VisualEffect?[] embers = new VisualEffect?[Count];
     readonly VisualEffect? rootGlow;
+    readonly VisualEffect?[] bursts = new VisualEffect?[Count];
 
-    bool active = true;
+    // Full: the kagune of particles. Escorting: embers and sprays around the mesh one.
+    bool active;
+    bool escorting;
     bool paused;
     float scale = 1.55f;
     float animTime;
@@ -80,11 +85,78 @@ internal sealed class KaguneParticles
             bodies[i] = container.Find("Body_" + i)?.GetComponent<VisualEffect>();
             cores[i] = container.Find("Core_" + i)?.GetComponent<VisualEffect>();
             embers[i] = container.Find("Embers_" + i)?.GetComponent<VisualEffect>();
+            bursts[i] = container.Find("Burst_" + i)?.GetComponent<VisualEffect>();
         }
         rootGlow = container.Find("RootGlow")?.GetComponent<VisualEffect>();
+        ShowParts();
         ApplyColors();
         PushPose(0f);
     }
+
+    // Which of the effects take part: none of them, the whole kagune of particles, or the escort of the mesh one.
+    void ShowParts()
+    {
+        if (root == null) return;
+        root.SetActive(active || escorting);
+        for (int i = 0; i < Count; i++)
+        {
+            bodies[i]?.gameObject.SetActive(active);
+            cores[i]?.gameObject.SetActive(active);
+            bursts[i]?.gameObject.SetActive(escorting);
+        }
+    }
+
+    // Once a frame, after the mesh kagune has been shaped: the embers drift off its tentacles.
+    internal void Escort(Kagune mesh)
+    {
+        if (root == null) return;
+        bool show = mesh.Visible && !active;
+        if (show != escorting)
+        {
+            escorting = show;
+            ShowParts();
+            if (show)
+            {
+                SetPaused(paused);
+                ApplyColors();
+                // A spray of blood and cells where it breaks through.
+                float3 back = Local(mesh.Back);
+                for (int i = 0; i < Count; i++)
+                {
+                    embers[i]?.Reinit();
+                    bursts[i]?.SetVector3("Center", back);
+                    bursts[i]?.SetFloat("Scale", scale);
+                    bursts[i]?.Reinit();
+                }
+                rootGlow?.Reinit();
+            }
+        }
+        if (!escorting) return;
+        for (int i = 0; i < Count && i < mesh.Count; i++)
+        {
+            var curve = mesh.WorldCurve(i);
+            float grown = mesh.GrownOf(i);
+            float3 p0 = Local(curve.P0);
+            ApplyTail(embers[i], p0, math.lerp(p0, Local(curve.P1), grown), math.lerp(p0, Local(curve.P2), grown),
+                math.lerp(p0, Local(curve.P3), grown), 1.35f * grown, 0f);
+            // Finer than those of the particle kagune.
+            embers[i]?.SetFloat("Scale", scale * .5f);
+        }
+        rootGlow?.SetVector3("Center", Local(mesh.Back));
+        rootGlow?.SetFloat("Scale", scale * (.55f + .35f * mesh.Beat));
+    }
+
+    // The point of a tentacle of the mesh kagune has struck.
+    internal void Burst(int i, float3 world)
+    {
+        if (!escorting || i < 0 || i >= Count || bursts[i] is not { } burst) return;
+        burst.SetVector3("Center", Local(world));
+        burst.SetFloat("Scale", scale);
+        burst.Reinit();
+    }
+
+    // From the world to the space the effects are given their points in.
+    float3 Local(float3 world) => (float3)root!.transform.InverseTransformPoint(world);
 
     static Transform? FindTransform(Transform from, string name)
     {
@@ -100,9 +172,10 @@ internal sealed class KaguneParticles
         if (root == null) return;
         bool turnedOn = enabled && !active;
         active = enabled;
+        if (enabled) escorting = false;
         paused = isPaused;
         scale = Math.Max(0.2f, worldScale);
-        root.SetActive(enabled);
+        ShowParts();
         SetPaused(isPaused);
 
         if (color.r != tint.r || color.g != tint.g || color.b != tint.b)
@@ -277,6 +350,9 @@ internal sealed class KaguneParticles
             }
         }
         rootGlow?.SetVector4("ColorCore", rootAura);
+        for (int i = 0; i < Count; i++)
+            bursts[i]?.SetVector4("ColorCore", new float4(pure.x * 3.6f + .25f, pure.y * 2.4f + .08f,
+                pure.z * 2.6f + .08f, 1f));
     }
 
     void SetPaused(bool value)
@@ -286,6 +362,7 @@ internal sealed class KaguneParticles
             if (bodies[i] is { } b) b.pause = value;
             if (cores[i] is { } c) c.pause = value;
             if (embers[i] is { } e) e.pause = value;
+            if (bursts[i] is { } s) s.pause = value;
         }
         if (rootGlow != null) rootGlow.pause = value;
     }

@@ -1,16 +1,21 @@
-// The cloth of a character, cel shaded (AnimeCommon.hlsl).
+// The cloth, leather and metal of a character, cel shaded in the manner of Zenless Zone Zero (AnimeCommon.hlsl).
 Shader "Anime/Cloth" {
     Properties {
         _Color ("Color", Color) = (1, 1, 1, 1)
         _MainTex ("Albedo", 2D) = "white" {}
         _Cutoff ("Alpha cutoff", Float) = 0
         _Uv1Maps ("Maps on the second UV set", Float) = 0
+        _BumpMap ("Normal", 2D) = "bump" {}
+        _BumpScale ("Normal scale", Float) = 1
         _DetailAlbedoMap ("Detail colour", 2D) = "black" {}
         _OcclusionMap ("Occlusion", 2D) = "white" {}
         _OcclusionStrength ("Occlusion strength", Float) = 1
         _MetallicGlossMap ("Metallic and roughness", 2D) = "white" {}
         _Metallic ("Metallic", Float) = 0
         _Roughness ("Roughness", Float) = 0.6
+        _Specular ("Specular", Float) = 0.25
+        _EmissionMap ("Emission", 2D) = "white" {}
+        _EmissionColor ("Emission color", Color) = (0, 0, 0, 1)
         _AnimeHead ("Head centre and radius", Vector) = (0, 0, 0, 0)
         _AnimeView ("Screen size", Vector) = (1280, 720, 0, 0)
     }
@@ -28,7 +33,7 @@ Shader "Anime/Cloth" {
             #pragma fragment AnimeOutlineColour
             AnimeVaryings vert(ZEngineAttributes v) {
                 ZENGINE_SETUP_SKIN(v);
-                return AnimeOutline(v, 0.0026, 0.011);
+                return AnimeOutline(v, 0.0018, 0.009);
             }
             ENDHLSL
         }

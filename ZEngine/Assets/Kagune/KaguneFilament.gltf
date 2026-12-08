@@ -1,0 +1,147 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "Scripts/build_kagune.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0,
+    1
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "Joint"
+  },
+  {
+   "name": "Tube",
+   "mesh": 0,
+   "skin": 0
+  }
+ ],
+ "skins": [
+  {
+   "joints": [
+    0
+   ],
+   "inverseBindMatrices": 6
+  }
+ ],
+ "meshes": [
+  {
+   "name": "Tube",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2,
+      "JOINTS_0": 3,
+      "WEIGHTS_0": 4
+     },
+     "indices": 5
+    }
+   ]
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "KaguneFilament.bin",
+   "byteLength": 40012
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 7668
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 7668,
+   "byteLength": 7668
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 15336,
+   "byteLength": 5112
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 20448,
+   "byteLength": 2556
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 23004,
+   "byteLength": 10224
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 33228,
+   "byteLength": 6720
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 39948,
+   "byteLength": 64
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 639,
+   "type": "VEC3",
+   "min": [
+    -1.0,
+    0.0,
+    -1.0
+   ],
+   "max": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 639,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 639,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5121,
+   "count": 639,
+   "type": "VEC4"
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 639,
+   "type": "VEC4"
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5123,
+   "count": 3360,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 1,
+   "type": "MAT4"
+  }
+ ]
+}

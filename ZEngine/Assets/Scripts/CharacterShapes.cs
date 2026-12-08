@@ -45,7 +45,7 @@ internal sealed class CharacterShapes
                 targets.Add(name, keys.EnumerateArray().Select(n => n.GetString()!).ToArray());
         }
         Names = targets["BodySurface"].Concat(targets.Values.SelectMany(n => n)).Distinct()
-            .Where(n => !n.StartsWith("Колено 140°",StringComparison.Ordinal) && !n.StartsWith("Fold.",StringComparison.Ordinal) && !n.StartsWith("ClothFit.",StringComparison.Ordinal)).ToArray();
+            .Where(n => !n.StartsWith("Колено 140°",StringComparison.Ordinal) && !n.StartsWith("Fold.",StringComparison.Ordinal) && !n.StartsWith("ClothFit.",StringComparison.Ordinal) && !FaceCatalog.IsArkit(n)).ToArray();
         var materials = doc.GetProperty("materials").EnumerateArray().ToArray();
         Materials = materials.Select(m => m.GetProperty("name").GetString()!).ToArray();
         // "name#N" is the part of a skin material that lies under one set of garments.

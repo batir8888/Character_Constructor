@@ -2,6 +2,10 @@
   <VisualElement name="turntableSurface"/>
   <VisualElement name="inspector" class="panel">
     <Label text="Мастерская персонажа" class="title"/>
+    <VisualElement class="historyBar">
+      <Button name="undoBtn" text="Отменить" class="historyBtn"/>
+      <Button name="redoBtn" text="Вернуть" class="historyBtn"/>
+    </VisualElement>
     <VisualElement name="tabs" class="tabs"/>
     <ScrollView name="pageLook" class="page">
       <VisualElement name="figureBlock" class="block">
@@ -15,6 +19,9 @@
       <VisualElement name="kaguneBlock" class="block">
         <Label text="Кагуне" class="section"/>
         <VisualElement name="kaguneChoices" class="choices"/>
+        <VisualElement name="kaguneMoveBlock" class="block">
+          <VisualElement name="kaguneMoves" class="choices"/>
+        </VisualElement>
         <VisualElement name="kaguneColors"/>
       </VisualElement>
       <VisualElement class="row"><Label text="Рост" class="caption"/><Slider name="heightSlider" low-value="0.85" high-value="1.15" value="1" class="slider"/><Label name="height" class="percent"/></VisualElement>
@@ -71,10 +78,52 @@
       <VisualElement name="paletteChoices" class="choices"/>
       </VisualElement>
     </ScrollView>
+    <ScrollView name="pagePose" class="page">
+      <Label text="Режим позы" class="section"/>
+      <VisualElement name="poseModes" class="choices"/>
+      <VisualElement class="faceTools">
+        <Button name="poseMirror" text="Зеркально Л / П" class="secondary"/>
+        <Button name="poseResetAll" text="Исходная поза" class="secondary"/>
+      </VisualElement>
+      <Label text="Готовые позы" class="section"/>
+      <VisualElement name="posePresets" class="choices"/>
+      <Label text="Суставы" class="section"/>
+      <VisualElement name="poseGroups" class="choices"/>
+      <VisualElement name="poseSliders" class="block"/>
+    </ScrollView>
+    <ScrollView name="pageEmotions" class="page">
+      <VisualElement class="faceTools">
+        <Button name="faceFocusCam" text="Камера: лицо" class="secondary"/>
+        <Button name="faceResetAll" text="Сбросить всё" class="secondary"/>
+      </VisualElement>
+      <Label text="Эмоции (пресеты)" class="section"/>
+      <VisualElement name="facePresets" class="choices"/>
+      <VisualElement name="mocapBlock" class="block">
+        <Label text="RGB Mocap (ARKit 52)" class="section"/>
+        <VisualElement class="mocapRow">
+          <VisualElement class="mocapPicker">
+            <Button name="mocapPrev" text="&lt;" class="arrow"/>
+            <Label name="mocapClip" class="value"/>
+            <Button name="mocapNext" text="&gt;" class="arrow"/>
+          </VisualElement>
+          <Button name="mocapPlay" text="Играть" class="mocapBtn"/>
+        </VisualElement>
+        <Label name="mocapStatus" class="note"/>
+      </VisualElement>
+      <Label text="Ползунки лица (ARKit 52)" class="section"/>
+      <VisualElement name="faceGroups" class="choices"/>
+      <VisualElement name="faceSliders" class="block"/>
+    </ScrollView>
     <VisualElement class="dock">
       <Label name="status" class="status"/>
       <Label name="dirty" class="dirty"/>
-      <VisualElement class="footer"><Button name="load" text="Загрузить" class="secondary"/><Button name="save" text="Сохранить" class="primary"/></VisualElement>
+      <Label name="slotInfo" class="slotInfo"/>
+      <VisualElement name="slotGrid" class="slotGrid"/>
+      <VisualElement class="footer">
+        <Button name="load" text="Загрузить" class="secondary"/>
+        <Button name="save" text="Сохранить" class="primary"/>
+        <Button name="deleteSlot" text="Очистить" class="secondary slotDelete"/>
+      </VisualElement>
     </VisualElement>
   </VisualElement>
   <VisualElement name="hintbar">
@@ -84,7 +133,15 @@
     <VisualElement name="viewbox" class="viewbox">
       <VisualElement class="group"><Label text="Камера" class="groupName"/><VisualElement name="viewChoices" class="segments"/></VisualElement>
       <VisualElement class="group"><Label text="Движение" class="groupName"/><VisualElement class="picker"><Button name="motionPrev" text="&lt;" class="arrow"/><Label name="motion" class="value"/><Button name="motionNext" text="&gt;" class="arrow"/></VisualElement></VisualElement>
-      <VisualElement class="group"><Button name="pause" text="Пауза" class="tool"/><Button name="resetView" text="Сбросить вид" class="tool"/></VisualElement>
+      <VisualElement class="group"><Button name="pause" text="Пауза" class="tool"/><Button name="resetView" text="Сбросить вид" class="tool"/><Button name="companion" text="Компаньон" class="tool primary"/></VisualElement>
+    </VisualElement>
+  </VisualElement>
+  <VisualElement name="companionBar">
+    <Label name="companionNote" class="hint"/>
+    <VisualElement class="viewbox">
+      <VisualElement class="group"><Button name="companionBack" text="В студию" class="tool primary"/></VisualElement>
+      <VisualElement class="group"><VisualElement class="picker"><Button name="companionMotionPrev" text="&lt;" class="arrow"/><Label name="companionMotion" class="value"/><Button name="companionMotionNext" text="&gt;" class="arrow"/></VisualElement></VisualElement>
+      <VisualElement class="group"><Button name="companionPause" text="Пауза" class="tool"/><Button name="companionLook" text="Взгляд" class="tool"/><Button name="companionWave" text="Помахать" class="tool"/></VisualElement>
     </VisualElement>
   </VisualElement>
 </UXML>

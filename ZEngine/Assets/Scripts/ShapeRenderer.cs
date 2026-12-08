@@ -17,8 +17,8 @@ internal sealed class ShapeRenderer
             for(int i=0;i<count;i++)
             {
                 string name=renderer.GetBlendShapeName(i);
-                // The keys from ClothFit. and the pose folds follow the application's state, not a slider.
-                if(name.StartsWith("ClothFit.",StringComparison.Ordinal) || name.StartsWith("Fold.",StringComparison.Ordinal)) {count=i;break;}
+                // The keys from ClothFit., Fold., and ARKit facial blendshapes follow their own systems.
+                if(name.StartsWith("ClothFit.",StringComparison.Ordinal) || name.StartsWith("Fold.",StringComparison.Ordinal) || FaceCatalog.IsArkit(name)) {count=i;break;}
             }
             Names=new string[count];
             Weights=new float[count];
