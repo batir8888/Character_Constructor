@@ -7,7 +7,7 @@ where generic human-face landmarkers under-predict jaw opening, lip curvature, a
 
 Usage:
   python Scripts/extract_face_mocap_from_video.py \
-      --video "C:/Users/arvin/Downloads/Download (6).mp4" \
+      --video path/to/dance.mp4 \
       --model path/to/face_landmarker.task \
       --output ZEngine/Assets/Mocap/CryForMe.txt \
       --fps 30

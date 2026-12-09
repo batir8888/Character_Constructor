@@ -359,8 +359,12 @@ internal sealed class Kagune
             if (t.Body.Aura != null) t.Body.Aura.color = state;
         }
         // The tubes are shaped side by side and then handed to their renderers; the filaments come second, as they
-        // wind round the tentacles shaped just before.
-        Parallel.For(0, tentacles.Count, shapeTentacle ??= ShapeTentacle);
+        // wind round the tentacles shaped just before. On browser-wasm run inline so Parallel.For does not exhaust
+        // the fixed pthread pool on the main thread.
+        if (OperatingSystem.IsBrowser())
+            for (int i = 0; i < tentacles.Count; i++) ShapeTentacle(i);
+        else
+            Parallel.For(0, tentacles.Count, shapeTentacle ??= ShapeTentacle);
         foreach (var t in tentacles)
             if (t.Body.Ready) Send(t.Body);
         foreach (var f in filaments)
@@ -368,7 +372,10 @@ internal sealed class Kagune
             if (!f.Body.Ready) Prepare(f.Body);
             f.Own = f.Parent?.Grown ?? Math.Clamp(grown * 1.6f, 0, 1);
         }
-        Parallel.For(0, filaments.Count, shapeFilament ??= ShapeFilament);
+        if (OperatingSystem.IsBrowser())
+            for (int i = 0; i < filaments.Count; i++) ShapeFilament(i);
+        else
+            Parallel.For(0, filaments.Count, shapeFilament ??= ShapeFilament);
         foreach (var f in filaments)
         {
             if (!f.Body.Ready) continue;

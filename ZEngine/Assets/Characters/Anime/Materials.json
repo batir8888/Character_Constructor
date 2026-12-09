@@ -1,0 +1,15 @@
+{
+  "materials": {
+    "Кожа": { "role": "Skin", "shader": "Skin" },
+    "Ногти": { "role": "Skin", "shader": "Skin" },
+    "Радужка": { "role": "Eyes", "shader": "Eye" },
+    "Белки глаз": { "role": "Cloth", "shader": "Eye" },
+    "Зрачок": { "role": "Cloth", "shader": "Eye" },
+    "Ресницы и брови": { "role": "Cloth", "shader": "Flat" },
+    "Зубы": { "role": "Cloth", "shader": "Flat" },
+    "Язык": { "role": "Cloth", "shader": "Flat" },
+    "Кружево • полупрозрачное": { "role": "Cloth", "shader": "Sheer" },
+    "Чулки • капрон": { "role": "Cloth", "shader": "Sheer" },
+    "Металл фурнитуры": { "role": "Hardware", "shader": "Cloth" }
+  }
+}

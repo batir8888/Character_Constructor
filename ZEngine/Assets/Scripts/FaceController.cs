@@ -1,21 +1,17 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using ZEngine;
 using ZEngine.UIElements;
 
-// Facial emotion sliders (all 52 ARKit channels), composite emotion presets, and RGB MoCap playback
-// for both the main and anime characters.
-public partial class CharacterStudio
+// Facial emotion sliders (all 52 ARKit channels), composite emotion presets,
+// manual RGB MoCap player, and automatic motion-synced facial tracks for all actors.
+internal sealed class FaceController
 {
     sealed class FaceSliderRow
     {
-        internal readonly int Index;
         internal readonly string Group;
         internal readonly VisualElement Element = new();
         readonly Label reading = new();
@@ -24,7 +20,6 @@ public partial class CharacterStudio
 
         internal FaceSliderRow(int index, FaceCatalog.Entry entry, Action<int, float> onEdit)
         {
-            Index = index;
             Group = entry.Group;
             Element.AddToClassList("faceRow");
 
@@ -78,76 +73,88 @@ public partial class CharacterStudio
         }
     }
 
+    static readonly int JawOpenIdx = FaceCatalog.IndexOf("jawOpen");
+    static readonly int TongueOutIdx = FaceCatalog.IndexOf("tongueOut");
+    static readonly int MouthCloseIdx = FaceCatalog.IndexOf("mouthClose");
+    static readonly int MouthPressLIdx = FaceCatalog.IndexOf("mouthPressLeft");
+    static readonly int MouthPressRIdx = FaceCatalog.IndexOf("mouthPressRight");
+    static readonly int MouthRollLIdx = FaceCatalog.IndexOf("mouthRollLower");
+    static readonly int MouthRollUIdx = FaceCatalog.IndexOf("mouthRollUpper");
+
     readonly float[] faceWeights = new float[FaceCatalog.All.Length];
     readonly float[] manualFaceWeights = new float[FaceCatalog.All.Length];
-    readonly List<(SkinnedMeshRenderer renderer, int blendIndex)>[] faceBindings =
+    readonly List<(SkinnedMeshRenderer Renderer, int BlendIndex)>[] bindings =
         Enumerable.Range(0, FaceCatalog.All.Length).Select(_ => new List<(SkinnedMeshRenderer, int)>()).ToArray();
-    FaceSliderRow[] faceRows = Array.Empty<FaceSliderRow>();
-    ChoiceGroup facePresetChoice = null!, faceGroupChoice = null!;
-    int facePreset, faceGroup;
 
-    // RGB MoCap playback state (manual player + automatic motion-synced facial tracks)
+    readonly FaceSliderRow[] rows;
+    readonly ChoiceGroup presetChoice, groupChoice;
+    readonly Label mocapNameLabel, mocapStatusLabel;
+    readonly Button mocapPlayButton;
+
+    readonly Func<string> getMotionLabel;
+    readonly Action onFocusFaceCam;
+    readonly Action<string?, string> onCommitHistory;
+    readonly Action onSaveStateChanged;
+    readonly Action<string> onStatus;
+
+    int facePreset, faceGroup;
     RgbMocapFaceClip[] mocapClips = Array.Empty<RgbMocapFaceClip>();
     readonly Dictionary<string, RgbMocapFaceClip> motionFaceClips = new(StringComparer.OrdinalIgnoreCase);
     RgbMocapFaceClip? motionFaceClip;
     float motionFaceTime;
     bool motionFaceManualOverride;
-    bool faceReady;
     int mocapClipIndex;
     bool mocapPlaying;
     float mocapTime;
-    Label mocapNameLabel = null!, mocapStatusLabel = null!;
-    Button mocapPlayButton = null!;
 
-    void SetUpFace(VisualElement root)
+    internal FaceController(
+        IReadOnlyList<CharacterActor> actors,
+        VisualElement root,
+        Func<string> getMotionLabel,
+        Action onFocusFaceCam,
+        Action<string?, string> onCommitHistory,
+        Action onSaveStateChanged,
+        Action<string> onStatus)
     {
-        // Bind all 52 ARKit blendshapes on both Main and Anime characters.
-        void Collect(GameObject? target)
+        this.getMotionLabel = getMotionLabel;
+        this.onFocusFaceCam = onFocusFaceCam;
+        this.onCommitHistory = onCommitHistory;
+        this.onSaveStateChanged = onSaveStateChanged;
+        this.onStatus = onStatus;
+
+        foreach (var actor in actors)
         {
-            if (target == null) return;
-            foreach (var r in target.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            foreach (var r in actor.AllRenderers)
             {
                 int count = r.blendShapeCount;
                 for (int i = 0; i < count; i++)
                 {
                     int arkit = FaceCatalog.IndexOf(r.GetBlendShapeName(i));
-                    if (arkit >= 0) faceBindings[arkit].Add((r, i));
+                    if (arkit >= 0) bindings[arkit].Add((r, i));
                 }
             }
         }
-        Collect(model);
-        Collect(second);
 
-        // Quick camera framing button & reset button
-        root.Q<Button>("faceFocusCam")!.clicked += () =>
-        {
-            view = 1; // "Лицо"
-            zoom = 1f;
-            pan = 0f;
-            angle = -8f;
-            Refresh();
-        };
+        root.Q<Button>("faceFocusCam")!.clicked += onFocusFaceCam;
         root.Q<Button>("faceResetAll")!.clicked += () =>
         {
             StopMocap();
-            ApplyFacePreset(0);
-            values["status"].text = "Эмоции сброшены";
-            CommitHistory(label: "Сброс эмоций");
+            ApplyPreset(0);
+            onStatus("Эмоции сброшены");
+            onCommitHistory(null, "Сброс эмоций");
         };
 
-        // Composite emotion presets
-        facePresetChoice = new ChoiceGroup(
+        presetChoice = new ChoiceGroup(
             root, "facePresets",
             FaceCatalog.Presets.Select(p => p.Name).ToArray(),
             i =>
             {
                 StopMocap();
-                ApplyFacePreset(i);
-                CommitHistory(label: "Эмоция: " + FaceCatalog.Presets[facePreset].Name);
+                ApplyPreset(i);
+                onCommitHistory(null, "Эмоция: " + FaceCatalog.Presets[facePreset].Name);
             });
-        facePresetChoice.Show(0);
+        presetChoice.Show(0);
 
-        // RGB MoCap controls
         mocapClips = RgbMocapFaceClip.Discover(Path.Combine(Application.dataPath, "Mocap"));
         RefreshMotionFaceIndex();
         mocapNameLabel = root.Q<Label>("mocapClip")!;
@@ -157,21 +164,18 @@ public partial class CharacterStudio
         root.Q<Button>("mocapNext")!.clicked += () => StepMocapClip(1);
         mocapPlayButton.clicked += ToggleMocap;
 
-        // Category filter + all 52 ARKit sliders
-        faceGroupChoice = new ChoiceGroup(root, "faceGroups", FaceCatalog.Groups, ShowFaceGroup);
+        groupChoice = new ChoiceGroup(root, "faceGroups", FaceCatalog.Groups, ShowGroup);
         var list = root.Q<VisualElement>("faceSliders")!;
-        faceRows = new FaceSliderRow[FaceCatalog.All.Length];
+        rows = new FaceSliderRow[FaceCatalog.All.Length];
         for (int i = 0; i < FaceCatalog.All.Length; i++)
         {
-            var row = new FaceSliderRow(i, FaceCatalog.All[i], OnFaceSliderChanged);
-            faceRows[i] = row;
-            list.Add(row.Element);
+            rows[i] = new FaceSliderRow(i, FaceCatalog.All[i], OnSliderChanged);
+            list.Add(rows[i].Element);
         }
-        ShowFaceGroup(0);
-        SyncFaceSliders();
-        ApplyAllFace();
-        faceReady = true;
-        SyncMotionFace(0f);
+
+        ShowGroup(0);
+        SyncSliders();
+        ApplyAll();
         RefreshMocapUi();
     }
 
@@ -186,10 +190,19 @@ public partial class CharacterStudio
         }
     }
 
-    void SyncMotionFace(float at = 0f)
+    internal bool TryGetMotionClipDuration(string clipName, out float duration)
     {
-        if (!faceReady) return;
-        string clipName = clips[motion];
+        if (motionFaceClips.TryGetValue(clipName, out var clip) && clip.Duration > 1e-4f)
+        {
+            duration = clip.Duration;
+            return true;
+        }
+        duration = 0f;
+        return false;
+    }
+
+    internal void SyncMotionFace(string clipName, float at = 0f)
+    {
         if (motionFaceClips.TryGetValue(clipName, out var clip))
         {
             motionFaceClip = clip;
@@ -200,8 +213,8 @@ public partial class CharacterStudio
                 int idx = Array.IndexOf(mocapClips, clip);
                 if (idx >= 0) mocapClipIndex = idx;
                 motionFaceClip.Sample(motionFaceTime, faceWeights);
-                ApplyAllFace();
-                SyncFaceSliders();
+                ApplyAll();
+                SyncSliders();
                 RefreshMocapUi();
             }
         }
@@ -213,26 +226,23 @@ public partial class CharacterStudio
             if (!mocapPlaying)
             {
                 Array.Copy(manualFaceWeights, faceWeights, faceWeights.Length);
-                ApplyAllFace();
-                SyncFaceSliders();
+                ApplyAll();
+                SyncSliders();
                 RefreshMocapUi();
             }
         }
     }
 
-    void ShowFaceGroup(int groupIndex)
+    void ShowGroup(int groupIndex)
     {
         faceGroup = Math.Clamp(groupIndex, 0, FaceCatalog.Groups.Length - 1);
-        faceGroupChoice.Show(faceGroup);
+        groupChoice.Show(faceGroup);
         string wanted = FaceCatalog.Groups[faceGroup];
-        foreach (var row in faceRows)
-        {
-            bool show = faceGroup == 0 || row.Group == wanted;
-            row.Element.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
-        }
+        foreach (var row in rows)
+            row.Element.style.display = faceGroup == 0 || row.Group == wanted ? DisplayStyle.Flex : DisplayStyle.None;
     }
 
-    void OnFaceSliderChanged(int index, float value)
+    void OnSliderChanged(int index, float value)
     {
         StopMocap();
         float clamped = Math.Clamp(value, 0f, 1f);
@@ -245,13 +255,13 @@ public partial class CharacterStudio
         faceWeights[index] = clamped;
         manualFaceWeights[index] = clamped;
         facePreset = -1;
-        facePresetChoice.Show(-1);
-        ApplyFaceChannel(index);
-        ShowSaveState();
-        CommitHistory("face:" + FaceCatalog.All[index].Key, FaceCatalog.All[index].Label);
+        presetChoice.Show(-1);
+        ApplyChannel(index);
+        onSaveStateChanged();
+        onCommitHistory("face:" + FaceCatalog.All[index].Key, FaceCatalog.All[index].Label);
     }
 
-    void ApplyFacePreset(int presetIndex)
+    internal void ApplyPreset(int presetIndex)
     {
         facePreset = Math.Clamp(presetIndex, 0, FaceCatalog.Presets.Length - 1);
         Array.Clear(manualFaceWeights, 0, manualFaceWeights.Length);
@@ -261,32 +271,80 @@ public partial class CharacterStudio
             if (idx >= 0) manualFaceWeights[idx] = Math.Clamp(val, 0f, 1f);
         }
         Array.Copy(manualFaceWeights, faceWeights, faceWeights.Length);
-        if (faceReady && motionFaceClip != null)
+        if (motionFaceClip != null)
             motionFaceManualOverride = true;
-        facePresetChoice.Show(facePreset);
-        SyncFaceSliders();
-        ApplyAllFace();
+        presetChoice.Show(facePreset);
+        SyncSliders();
+        ApplyAll();
         RefreshMocapUi();
-        ShowSaveState();
+        onSaveStateChanged();
     }
 
-    void ApplyFaceChannel(int index)
+    internal void SetManualWeight(int index, float weight)
+    {
+        if (index < 0 || index >= faceWeights.Length) return;
+        float clamped = Math.Clamp(weight, 0f, 1f);
+        faceWeights[index] = clamped;
+        manualFaceWeights[index] = clamped;
+        motionFaceManualOverride = true;
+        facePreset = -1;
+    }
+
+    internal void StartMocapAt(float timeSeconds)
+    {
+        if (mocapClips.Length == 0) return;
+        mocapTime = timeSeconds;
+        mocapPlaying = true;
+        facePreset = -1;
+        presetChoice.Show(-1);
+        SampleMocap(0f);
+        RefreshMocapUi();
+    }
+
+    float EffectiveWeight(int index)
     {
         float w = faceWeights[index];
-        foreach (var (renderer, blendIndex) in faceBindings[index])
+        float tongue = TongueOutIdx >= 0 ? faceWeights[TongueOutIdx] : 0f;
+        if (tongue <= 0.001f) return w;
+        if (index == JawOpenIdx) return MathF.Max(w, 0.72f * MathF.Pow(tongue, 0.50f));
+        if (index == MouthCloseIdx) return w * (1f - tongue);
+        if (index == MouthPressLIdx || index == MouthPressRIdx
+            || index == MouthRollLIdx || index == MouthRollUIdx)
+            return w * (1f - 0.80f * tongue);
+        return w;
+    }
+
+    void ApplySingle(int index)
+    {
+        float w = EffectiveWeight(index);
+        foreach (var (renderer, blendIndex) in bindings[index])
             renderer.SetBlendShapeWeight(blendIndex, w);
     }
 
-    void ApplyAllFace()
+    void ApplyChannel(int index)
     {
-        for (int i = 0; i < faceWeights.Length; i++)
-            ApplyFaceChannel(i);
+        ApplySingle(index);
+        if (index == TongueOutIdx)
+        {
+            if (JawOpenIdx >= 0) ApplySingle(JawOpenIdx);
+            if (MouthCloseIdx >= 0) ApplySingle(MouthCloseIdx);
+            if (MouthPressLIdx >= 0) ApplySingle(MouthPressLIdx);
+            if (MouthPressRIdx >= 0) ApplySingle(MouthPressRIdx);
+            if (MouthRollLIdx >= 0) ApplySingle(MouthRollLIdx);
+            if (MouthRollUIdx >= 0) ApplySingle(MouthRollUIdx);
+        }
     }
 
-    void SyncFaceSliders()
+    internal void ApplyAll()
     {
-        for (int i = 0; i < faceRows.Length; i++)
-            faceRows[i].Sync(faceWeights[i]);
+        for (int i = 0; i < faceWeights.Length; i++)
+            ApplySingle(i);
+    }
+
+    internal void SyncSliders()
+    {
+        for (int i = 0; i < rows.Length; i++)
+            rows[i].Sync(faceWeights[i]);
     }
 
     void StepMocapClip(int delta)
@@ -306,7 +364,7 @@ public partial class CharacterStudio
             RefreshMotionFaceIndex();
             if (mocapClips.Length == 0)
             {
-                values["status"].text = "Положите .txt/.csv из RGB Mocap в Assets/Mocap";
+                onStatus("Положите .txt/.csv из RGB Mocap в Assets/Mocap");
                 RefreshMocapUi();
                 return;
             }
@@ -315,19 +373,19 @@ public partial class CharacterStudio
         if (mocapPlaying)
         {
             facePreset = -1;
-            facePresetChoice.Show(-1);
+            presetChoice.Show(-1);
             SampleMocap(0f);
         }
         else if (motionFaceClip != null && !motionFaceManualOverride)
         {
             motionFaceClip.Sample(motionFaceTime, faceWeights);
-            ApplyAllFace();
-            SyncFaceSliders();
+            ApplyAll();
+            SyncSliders();
         }
         RefreshMocapUi();
     }
 
-    void StopMocap()
+    internal void StopMocap()
     {
         if (!mocapPlaying) return;
         mocapPlaying = false;
@@ -340,15 +398,15 @@ public partial class CharacterStudio
         var clip = mocapClips[mocapClipIndex];
         mocapTime += dt;
         clip.Sample(mocapTime, faceWeights);
-        ApplyAllFace();
-        SyncFaceSliders();
+        ApplyAll();
+        SyncSliders();
     }
 
-    void TickFace()
+    internal void Tick(float dt, bool paused)
     {
         if (mocapPlaying && mocapClips.Length > 0)
         {
-            if (!paused) SampleMocap(Time.deltaTime);
+            if (!paused) SampleMocap(dt);
             var clip = mocapClips[mocapClipIndex];
             float t = clip.Duration > 1e-4f ? mocapTime % clip.Duration : 0f;
             mocapStatusLabel.text = $"RGB Mocap · {t:0.0} / {clip.Duration:0.0} с · {clip.MatchedChannels}/52 ARKit";
@@ -358,19 +416,18 @@ public partial class CharacterStudio
         {
             if (!paused)
             {
-                motionFaceTime += Time.deltaTime;
+                motionFaceTime += dt;
                 motionFaceClip.Sample(motionFaceTime, faceWeights);
-                ApplyAllFace();
-                SyncFaceSliders();
+                ApplyAll();
+                SyncSliders();
             }
             float t = motionFaceClip.Duration > 1e-4f ? motionFaceTime % motionFaceClip.Duration : 0f;
-            mocapStatusLabel.text = $"Синхр. с «{motions[motion]}» · {t:0.0} / {motionFaceClip.Duration:0.0} с · {motionFaceClip.MatchedChannels}/52 ARKit";
+            mocapStatusLabel.text = $"Синхр. с «{getMotionLabel()}» · {t:0.0} / {motionFaceClip.Duration:0.0} с · {motionFaceClip.MatchedChannels}/52 ARKit";
         }
     }
 
     void RefreshMocapUi()
     {
-        if (mocapNameLabel == null) return;
         if (mocapClips.Length == 0)
         {
             mocapNameLabel.text = "Нет файлов";
@@ -390,7 +447,7 @@ public partial class CharacterStudio
         else if (motionFaceClip != null && !motionFaceManualOverride)
         {
             float t = motionFaceClip.Duration > 1e-4f ? motionFaceTime % motionFaceClip.Duration : 0f;
-            mocapStatusLabel.text = $"Синхр. с «{motions[motion]}» · {t:0.0} / {motionFaceClip.Duration:0.0} с · {motionFaceClip.MatchedChannels}/52 ARKit";
+            mocapStatusLabel.text = $"Синхр. с «{getMotionLabel()}» · {t:0.0} / {motionFaceClip.Duration:0.0} с · {motionFaceClip.MatchedChannels}/52 ARKit";
         }
         else
         {
@@ -398,81 +455,33 @@ public partial class CharacterStudio
         }
     }
 
-    // Optional automated QA override via CHARSTUDIO_FACE_QA environment variable for headless screenshot verification.
-    // Format: semicolon-separated tokens, e.g. "view=1;tab=2;figure=0;motion=CryForMe;at=2.4;pause=1;angle=-8"
-    void ApplyQaOverrideIfRequested()
+    internal void ExportTo(StudioSnapshot snap)
     {
-        string? spec = Environment.GetEnvironmentVariable("CHARSTUDIO_FACE_QA");
-        if (string.IsNullOrWhiteSpace(spec)) return;
-        int qaMotion = -1;
-        float qaAt = 0f;
-        bool qaPause = false;
-        foreach (string token in spec.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        snap.FacePreset = facePreset;
+        snap.FaceWeights.Clear();
+        for (int i = 0; i < manualFaceWeights.Length; i++)
+            if (manualFaceWeights[i] > 0.001f)
+                snap.FaceWeights[FaceCatalog.All[i].Key] = manualFaceWeights[i];
+    }
+
+    internal void ImportFrom(StudioSnapshot snap)
+    {
+        StopMocap();
+        Array.Clear(manualFaceWeights, 0, manualFaceWeights.Length);
+        foreach (var kv in snap.FaceWeights)
         {
-            int eq = token.IndexOf('=');
-            if (eq <= 0) continue;
-            string k = token.Substring(0, eq).Trim();
-            string v = token.Substring(eq + 1).Trim();
-            if (k == "view" && int.TryParse(v, out int vi)) { view = Math.Clamp(vi, 0, views.Length - 1); zoom = 1f; pan = 0f; }
-            else if (k == "tab" && int.TryParse(v, out int ti)) ShowTab(Math.Clamp(ti, 0, pages.Length - 1));
-            else if (k == "figure" && int.TryParse(v, out int fi)) ShowFigure(Math.Clamp(fi, 0, figureNames.Length - 1));
-            else if (k == "shading" && int.TryParse(v, out int si)) ChooseShading(Math.Clamp(si, 0, shadings.Length - 1));
-            else if (k == "angle" && float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out float a)) angle = a;
-            else if (k == "motion")
-            {
-                int mi = Array.FindIndex(clips, c => c.Equals(v, StringComparison.OrdinalIgnoreCase));
-                if (mi >= 0) qaMotion = mi;
-            }
-            else if (k == "at" && float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out float atSec)) qaAt = MathF.Max(0f, atSec);
-            else if (k == "pause") qaPause = v == "1" || v.Equals("true", StringComparison.OrdinalIgnoreCase);
-            else if (k == "preset" && int.TryParse(v, out int pi)) ApplyFacePreset(pi);
-            else if (k == "posePreset" && int.TryParse(v, out int ppi)) ApplyPosePreset(ppi, recordHistory: true);
-            else if (k == "poseReset" && v == "1") ResetCustomPose(exitCustomMode: true, recordHistory: true);
-            else if (k == "saveSlot" && int.TryParse(v, out int ssi)) { SelectSlot(ssi - 1); SaveActiveSlot(); }
-            else if (k == "loadSlot" && int.TryParse(v, out int lsi)) { SelectSlot(lsi - 1); LoadActiveSlot(); }
-            else if (k == "undo" && v == "1") Undo();
-            else if (k == "redo" && v == "1") Redo();
-            else if (k == "mocap" && float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out float mt) && mocapClips.Length > 0)
-            {
-                mocapTime = mt;
-                mocapPlaying = true;
-                facePreset = -1;
-                facePresetChoice.Show(-1);
-                SampleMocap(0f);
-                RefreshMocapUi();
-            }
-            else
-            {
-                int idx = FaceCatalog.IndexOfIgnoreCase(k);
-                if (idx >= 0 && float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out float w))
-                {
-                    faceWeights[idx] = Math.Clamp(w, 0f, 1f);
-                    manualFaceWeights[idx] = faceWeights[idx];
-                    motionFaceManualOverride = true;
-                    facePreset = -1;
-                }
-            }
+            int idx = FaceCatalog.IndexOf(kv.Key);
+            if (idx >= 0 && float.IsFinite(kv.Value))
+                manualFaceWeights[idx] = Math.Clamp(kv.Value, 0f, 1f);
         }
-        if (qaMotion >= 0)
-        {
-            motion = qaMotion;
-            paused = qaPause;
-            float normAt = 0f;
-            if (qaAt > 0f && motionFaceClips.TryGetValue(clips[motion], out var mc) && mc.Duration > 1e-4f)
-                normAt = (qaAt % mc.Duration) / mc.Duration;
-            dynamics.Reset();
-            animator.Play(clips[motion], normAt);
-            animator.speed = paused ? 0 : 1;
-            SyncMotionAudio();
-            SyncMotionFace(qaAt);
-        }
-        else if (qaPause)
-        {
-            paused = true;
-            animator.speed = 0;
-        }
-        SyncFaceSliders();
-        ApplyAllFace();
-        Refresh();
+        Array.Copy(manualFaceWeights, faceWeights, faceWeights.Length);
+        motionFaceManualOverride = manualFaceWeights.Any(w => w > 0.001f);
+        facePreset = snap.FacePreset >= -1 && snap.FacePreset < FaceCatalog.Presets.Length
+            ? snap.FacePreset
+            : (manualFaceWeights.All(w => w <= 0.001f) ? 0 : -1);
+        presetChoice.Show(facePreset);
+        SyncSliders();
+        ApplyAll();
+        RefreshMocapUi();
     }
 }

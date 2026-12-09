@@ -2,8 +2,8 @@
 using System;
 using ZEngine;
 
-// Runs a step after the animation of every frame. A component of its own: CharacterStudio's LateUpdate is
-// left to the test stand of the wardrobe checks (Tests/Wardrobe/QaHarness.cs).
+// Runs the ordered post-animation frame pipeline (pose -> folds -> companion look -> dynamics ->
+// stockings/skin press -> anime shader globals -> kagune -> facial mocap) after Animator evaluates.
 public sealed class LateStep : MonoBehaviour
 {
     internal Action? Step;

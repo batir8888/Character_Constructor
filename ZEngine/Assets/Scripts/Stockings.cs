@@ -9,7 +9,7 @@ using ZEngine;
 // Thigh-high stockings. They follow the body shapes, press the legs (StockingSqueeze.cs), stretch after the
 // pointer and tear.
 //
-// The mesh of a stocking has three vertices of its own for every triangle (Scripts/ZExport/Stockings.cs), and
+// The mesh of a stocking has three vertices of its own for every triangle, and
 // the deformer of the engine moves each of them: a hole is made of triangles drawn together inside the leg, where
 // the skin hides them, and a ladder of triangles flattened into threads. Lengths are in model units.
 internal sealed class Stockings
@@ -223,10 +223,9 @@ internal sealed class Stockings
         for(int v=0;v<into.Length;v++) into[v]=math.normalizesafe(into[v]);
     }
 
-    // Applies the body shapes and the press of the knit on the leg.
+    // Applies the garment shapes and the press of the knit on the leg.
     internal void Fit(CharacterShapes shapes)
     {
-        squeeze.Fit(shapes);
         for(int number=0;number<legs.Length;number++)
         {
             var leg=legs[number];

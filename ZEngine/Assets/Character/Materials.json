@@ -1,0 +1,14 @@
+{
+  "materials": {
+    "Porcelain skin": { "role": "Skin", "shader": "Skin" },
+    "Mauve eyes": { "role": "Eyes", "shader": "Eye" },
+    "Sclera": { "role": "Cloth", "shader": "Eye" },
+    "Brow and lash color": { "role": "Brows", "shader": "Flat" },
+    "Rose glaze - nail beds": { "role": "Nails", "shader": "Skin" },
+    "Чулки • капрон": { "role": "Cloth", "shader": "Sheer" },
+    "Бельё • резинка": { "role": "UnderwearBand", "shader": "Cloth" },
+    "Бельё • фурнитура": { "role": "Hardware", "shader": "Cloth" },
+    "Зубы": { "role": "Cloth", "shader": "Flat" },
+    "Язык": { "role": "Cloth", "shader": "Flat" }
+  }
+}

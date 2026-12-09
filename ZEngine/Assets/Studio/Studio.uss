@@ -1,116 +1,237 @@
-/* The built-in theme styles controls through these variables; redefining them recolours
-   every control, including the pop-up of a colour field. */
+/* Modern dark glass studio theme — all built-in controls inherit these palette variables. */
 .unity-panel {
-    --text: #d5e2de; --text-strong: #f6f2e5; --window: #182a30; --border: rgba(0, 0, 0, 0);
-    --button: #2c474e; --button-hover: #3d626a; --button-pressed: #55807f;
-    --input: #10202a; --input-border: #35545b; --input-hover: #5d8a8c; --focus: #99c8b6;
-    --track: #3b565d; --dragger: #f1eee0; --dragger-hover: #ffffff;
-    --menu: #203840; --menu-hover: #3d626a; --scroller: rgba(0, 0, 0, 0.16); --thumb: #4d7077; --thumb-hover: #6b979a;
+    --text: #dce7e3; --text-strong: #f7f4ea; --window: #111c22; --border: rgba(153, 200, 182, 0.14);
+    --button: #1f333b; --button-hover: #2d4953; --button-pressed: #41686d;
+    --input: #0c151a; --input-border: #2a434b; --input-hover: #5b8c8e; --focus: #99c8b6;
+    --track: #263c44; --dragger: #f2efe2; --dragger-hover: #ffffff;
+    --menu: #182a31; --menu-hover: #2d4953; --scroller: rgba(0, 0, 0, 0.12); --thumb: #3c5d64; --thumb-hover: #5f8c90;
 }
-.unity-button { border-radius: 6px; font-size: 13px; height: 28px; margin: 2px; padding: 1px 10px; }
-.unity-button:focus { border-color: rgba(0, 0, 0, 0); }
+.unity-button { border-radius: 7px; font-size: 12px; height: 27px; margin: 2px; padding: 1px 9px; border-width: 1px; border-color: rgba(153, 200, 182, 0.08); }
+.unity-button:focus { border-color: rgba(153, 200, 182, 0.35); }
 .unity-label { margin: 0; }
-
-.panel {
-    position: absolute; left: 16px; top: 16px; bottom: 16px; width: 372px; padding: 14px 16px;
-    background-color: #182a30; border-radius: 14px; color: #edf1ec; flex-direction: column;
-}
-.title { font-size: 20px; color: #f5f1dc; -unity-font-style: bold; margin-bottom: 4px; }
-
-.historyBar { flex-direction: row; flex-shrink: 0; margin-bottom: 6px; }
-.historyBar .unity-button.historyBtn { flex-grow: 1; flex-basis: 0px; height: 26px; font-size: 12px; margin: 0 2px; padding: 1px 6px; }
-
-.tabs { flex-direction: row; flex-shrink: 0; background-color: #10202a; border-radius: 8px; padding: 2px; margin-bottom: 6px; }
-.tabs .unity-button { flex-grow: 1; flex-basis: 0px; height: 28px; font-size: 13px; padding: 1px 4px; background-color: rgba(0, 0, 0, 0); color: #a9c1bc; }
-.tabs .unity-button:hover { background-color: #233a41; color: #f6f2e5; }
-.tabs .unity-button.selected { background-color: #99c8b6; color: #112629; -unity-font-style: bold; }
-
-.page { flex-grow: 1; flex-shrink: 1; flex-basis: 0px; flex-direction: column; }
-.section { font-size: 14px; color: #9fdbcf; margin-top: 10px; margin-bottom: 4px; -unity-font-style: bold; }
-.block { flex-shrink: 0; flex-direction: column; }
-.note { font-size: 12px; color: #93aaa8; white-space: normal; margin-top: 6px; margin-bottom: 4px; }
-
-.choices { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin-left: -2px; margin-right: -2px; }
-.choices .unity-button { flex-grow: 1; flex-shrink: 0; }
-.choices .unity-button.selected, .segments .unity-button.selected { background-color: #99c8b6; color: #112629; -unity-font-style: bold; }
-
-.row { flex-direction: row; flex-shrink: 0; height: 30px; align-items: center; margin-top: 4px; }
-.caption { width: 62px; font-size: 13px; color: #c9d8d5; flex-shrink: 0; }
-.slider { flex-grow: 1; height: 22px; }
-.percent { width: 48px; font-size: 13px; -unity-text-align: middle-right; }
-
-.colorRow { flex-direction: row; flex-shrink: 0; align-items: center; height: 30px; margin-top: 4px; }
-.colorRow .unity-button.dye { width: 24px; height: 24px; margin: 0 3px 0 0; padding: 0; border-width: 2px; border-color: #35545b; border-radius: 12px; flex-shrink: 0; }
-.colorRow .unity-button.dye:hover { border-color: #f6f2e5; }
-.colorRow .unity-button.dye.selected { border-color: #ffffff; border-width: 3px; }
-.colorRow .unity-button.original { width: 42px; height: 24px; margin: 0 5px 0 0; padding: 0; font-size: 12px; flex-shrink: 0; }
-.colorRow .unity-button.original.selected { background-color: #99c8b6; color: #112629; }
-.custom { flex-grow: 0; width: 84px; height: 24px; margin: 0 0 0 auto; }
-.custom .unity-base-field__label { width: auto; min-width: 0px; font-size: 12px; color: #a9c1bc; padding: 0 5px 0 2px; }
-
-.adjustRow { flex-shrink: 0; padding: 2px 8px 4px 2px; }
-.adjustLine { flex-direction: row; align-items: center; height: 24px; }
-.adjustName { color: #d5e2de; font-size: 13px; flex-grow: 1; }
-.adjustRow.changed .adjustName { color: #f5e9b8; -unity-font-style: bold; }
-.adjustValue { width: 54px; color: #a5dfd1; font-size: 13px; -unity-text-align: middle-right; }
-.adjustLine .unity-button.reset { width: 58px; height: 22px; font-size: 12px; margin: 0 0 0 6px; padding: 0; }
-.adjustSlider { height: 20px; margin: 0; }
-
-.dock { flex-shrink: 0; flex-direction: column; margin-top: 6px; border-top-width: 1px; border-top-color: #35545b; padding-top: 6px; }
-.status { height: 17px; color: #b7d4c9; font-size: 12px; -unity-text-align: middle-left; }
-.dirty { height: 15px; color: #f0d58a; font-size: 11px; -unity-text-align: middle-left; }
-.slotInfo { height: 17px; color: #9fdbcf; font-size: 12px; -unity-font-style: bold; margin-top: 2px; -unity-text-align: middle-left; }
-.slotGrid { flex-direction: column; flex-shrink: 0; margin-top: 3px; margin-bottom: 2px; }
-.slotRow { flex-direction: row; flex-shrink: 0; }
-.slotRow .unity-button.slotBtn { flex-grow: 1; flex-basis: 0px; height: 22px; font-size: 11px; margin: 1px; padding: 0; border-radius: 4px; background-color: #10202a; color: #7e9a98; border-width: 1px; border-color: #243b42; }
-.slotRow .unity-button.slotBtn:hover { background-color: #233a41; color: #f6f2e5; }
-.slotRow .unity-button.slotBtn.filled { background-color: #2c4e55; color: #e9f3ee; border-color: #5b8d8a; -unity-font-style: bold; }
-.slotRow .unity-button.slotBtn.selected { background-color: #99c8b6; color: #112629; border-color: #f5f1dc; -unity-font-style: bold; }
-.footer { flex-direction: row; margin-top: 4px; }
-.footer .unity-button { flex-grow: 1; flex-basis: 0px; height: 32px; font-size: 13px; }
-.footer .unity-button.slotDelete { flex-grow: 0.72; }
-.unity-button.primary { background-color: #99c8b6; color: #112629; -unity-font-style: bold; }
-.unity-button.primary:hover { background-color: #b5ddce; }
-.unity-button.armed, .unity-button.armed:hover { background-color: #d9a066; color: #2a1708; -unity-font-style: bold; }
 
 #turntableSurface { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 
-#viewbar { position: absolute; left: 404px; right: 16px; bottom: 16px; flex-direction: column; align-items: center; }
-#hintbar { position: absolute; left: 404px; right: 16px; top: 12px; align-items: center; }
-.hint { font-size: 12px; color: #93aaa8; -unity-text-align: middle-center; }
-.viewbox { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: flex-end; background-color: #182a30; border-radius: 14px; padding: 6px 8px 8px 8px; }
-.group { flex-direction: row; align-items: center; flex-shrink: 0; margin: 2px 6px; }
-.groupName { font-size: 12px; color: #9fdbcf; margin-right: 6px; }
-.segments { flex-direction: row; background-color: #10202a; border-radius: 8px; padding: 1px; }
-.picker { flex-direction: row; align-items: center; width: 200px; background-color: #10202a; border-radius: 8px; padding: 1px; }
-.picker .unity-button.arrow { width: 28px; padding: 0; font-size: 16px; margin: 1px; }
-.value { flex-grow: 1; font-size: 13px; color: #f5f0df; -unity-text-align: middle-center; }
-.unity-button.tool { min-width: 82px; }
-.unity-button.tool.selected { background-color: #99c8b6; color: #112629; -unity-font-style: bold; }
+/* Main Left Studio Shell: Navigation Rail + Content Workspace */
+.studioShell {
+    position: absolute; left: 12px; top: 12px; bottom: 12px; width: 428px;
+    background-color: rgba(15, 25, 31, 0.94); border-radius: 14px;
+    border-width: 1px; border-color: rgba(153, 200, 182, 0.18);
+    color: #edf1ec; flex-direction: row; overflow: hidden;
+}
+
+.navRail {
+    width: 82px; flex-shrink: 0; flex-direction: column; align-items: stretch;
+    background-color: rgba(9, 16, 21, 0.96);
+    border-right-width: 1px; border-right-color: rgba(153, 200, 182, 0.14);
+    padding: 10px 6px 8px 6px;
+}
+.brandBadge {
+    font-size: 16px; color: #f5f1dc; -unity-font-style: bold; -unity-text-align: middle-center;
+    height: 30px; margin-bottom: 10px; border-radius: 8px;
+    background-color: rgba(153, 200, 182, 0.12);
+    border-width: 1px; border-color: rgba(153, 200, 182, 0.24);
+}
+.railTabs { flex-direction: column; flex-shrink: 0; }
+.railTabs .unity-button {
+    height: 38px; margin: 2px 0; padding: 2px 4px; font-size: 12px; border-radius: 8px;
+    background-color: rgba(0, 0, 0, 0); color: #9cb6b2; border-color: rgba(0, 0, 0, 0);
+    border-left-width: 3px; border-left-color: rgba(0, 0, 0, 0);
+    -unity-text-align: middle-center;
+}
+.railTabs .unity-button:hover { background-color: rgba(45, 73, 83, 0.55); color: #f6f2e5; }
+.railTabs .unity-button.selected {
+    background-color: rgba(153, 200, 182, 0.18); color: #f6f2e5; -unity-font-style: bold;
+    border-left-color: #99c8b6; border-color: rgba(153, 200, 182, 0.22);
+}
+.railTabs .unity-button.poseActive { color: #f3e6b3; }
+.railSpacer { flex-grow: 1; }
+.railBadge {
+    font-size: 11px; color: #8fb8ae; -unity-text-align: middle-center;
+    margin-bottom: 6px; padding: 3px 4px; border-radius: 6px;
+    background-color: rgba(31, 51, 59, 0.65);
+}
+.railCollapse {
+    height: 28px; margin: 0; padding: 0 4px; font-size: 11px;
+    background-color: rgba(31, 51, 59, 0.5); color: #9cb6b2;
+}
+.railCollapse:hover { background-color: #2d4953; color: #f6f2e5; }
+
+.inspectorMain {
+    flex-grow: 1; flex-shrink: 1; flex-basis: 0px; flex-direction: column;
+    padding: 10px 10px 6px 10px;
+}
+
+.pageHeader {
+    flex-direction: row; align-items: center; flex-shrink: 0;
+    height: 30px; margin-bottom: 6px; padding: 0 2px;
+    border-bottom-width: 1px; border-bottom-color: rgba(153, 200, 182, 0.12);
+}
+.pageTitle { font-size: 17px; color: #f5f1dc; -unity-font-style: bold; flex-grow: 1; }
+.dirtyPill { font-size: 11px; color: #f0d58a; -unity-text-align: middle-right; }
+
+.page { flex-grow: 1; flex-shrink: 1; flex-basis: 0px; flex-direction: column; }
+
+/* Card system */
+.card {
+    flex-shrink: 0; flex-direction: column;
+    background-color: rgba(23, 38, 46, 0.88);
+    border-radius: 10px; border-width: 1px; border-color: rgba(153, 200, 182, 0.11);
+    padding: 8px 9px; margin-bottom: 7px;
+}
+.cardHeaderRow { flex-direction: row; align-items: center; }
+.cardTitle { font-size: 13px; color: #9fdbcf; -unity-font-style: bold; margin-bottom: 5px; }
+.fieldLabel { font-size: 11px; color: #8da8a5; margin-top: 6px; margin-bottom: 2px; }
+.block { flex-shrink: 0; flex-direction: column; }
+.note { font-size: 11px; color: #8da8a5; white-space: normal; margin-top: 5px; margin-bottom: 3px; }
+
+/* Collapsible accordion headers inside cards */
+.accordionToggle {
+    height: 24px; margin: 0; padding: 0 2px; border-width: 0; border-radius: 5px;
+    background-color: rgba(0, 0, 0, 0); color: #9fdbcf; font-size: 13px; -unity-font-style: bold;
+    -unity-text-align: middle-left;
+}
+.accordionToggle:hover { background-color: rgba(153, 200, 182, 0.08); color: #d2f2ea; }
+.accordionBody { flex-shrink: 0; flex-direction: column; margin-top: 4px; }
+
+.choices { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin-left: -2px; margin-right: -2px; }
+.choices .unity-button { flex-grow: 1; flex-shrink: 0; }
+.compactChoices .unity-button { height: 24px; font-size: 11px; padding: 0 6px; margin: 1px; }
+.choices .unity-button.selected, .segments .unity-button.selected {
+    background-color: #99c8b6; color: #0f2326; -unity-font-style: bold; border-color: #c2e5d7;
+}
+
+.toolRow { flex-direction: row; flex-shrink: 0; margin-top: 4px; margin-left: -2px; margin-right: -2px; }
+.toolRow .unity-button { flex-grow: 1; flex-basis: 0px; }
+.topTools { margin-top: 0; margin-bottom: 7px; }
+
+.row { flex-direction: row; flex-shrink: 0; height: 28px; align-items: center; margin-top: 2px; }
+.caption { width: 58px; font-size: 12px; color: #c9d8d5; flex-shrink: 0; }
+.slider { flex-grow: 1; height: 20px; }
+.percent { width: 46px; font-size: 12px; color: #a5dfd1; -unity-text-align: middle-right; }
+
+.colorRow { flex-direction: row; flex-shrink: 0; align-items: center; height: 28px; margin-top: 4px; }
+.colorRow .unity-button.dye { width: 22px; height: 22px; margin: 0 3px 0 0; padding: 0; border-width: 2px; border-color: #35545b; border-radius: 11px; flex-shrink: 0; }
+.colorRow .unity-button.dye:hover { border-color: #f6f2e5; }
+.colorRow .unity-button.dye.selected { border-color: #ffffff; border-width: 3px; }
+.colorRow .unity-button.original { width: 38px; height: 22px; margin: 0 4px 0 0; padding: 0; font-size: 11px; flex-shrink: 0; }
+.colorRow .unity-button.original.selected { background-color: #99c8b6; color: #0f2326; }
+.custom { flex-grow: 0; width: 78px; height: 22px; margin: 0 0 0 auto; }
+.custom .unity-base-field__label { width: auto; min-width: 0px; font-size: 11px; color: #9cb6b2; padding: 0 4px 0 2px; }
+
+/* Garment & Face & Pose Sliders */
+.adjustRow { flex-shrink: 0; padding: 2px 4px 4px 2px; }
+.adjustLine { flex-direction: row; align-items: center; height: 21px; }
+.adjustName { color: #d5e2de; font-size: 12px; flex-grow: 1; }
+.adjustRow.changed .adjustName { color: #f5e9b8; -unity-font-style: bold; }
+.adjustValue { width: 46px; color: #a5dfd1; font-size: 12px; -unity-text-align: middle-right; }
+.adjustLine .unity-button.reset { width: 52px; height: 20px; font-size: 11px; margin: 0 0 0 6px; padding: 0; }
+.adjustSlider { height: 18px; margin: 0; }
+
+.mocapRow { flex-direction: row; align-items: center; flex-shrink: 0; margin-top: 2px; }
+.mocapPicker { flex-direction: row; align-items: center; flex-grow: 1; flex-basis: 0px; background-color: #0c151a; border-radius: 7px; padding: 1px; margin-right: 4px; }
+.mocapPicker .unity-button.arrow { width: 24px; height: 24px; padding: 0; font-size: 14px; margin: 1px; }
+.mocapBtn { width: 72px; flex-shrink: 0; }
+.mocapBtn.selected { background-color: #99c8b6; color: #0f2326; -unity-font-style: bold; }
+
+.faceRow { flex-shrink: 0; padding: 3px 2px 4px 2px; border-bottom-width: 1px; border-bottom-color: rgba(153, 200, 182, 0.08); }
+.faceName { color: #d5e2de; font-size: 12px; flex-grow: 1; }
+.faceRow.changed .faceName { color: #f5e9b8; -unity-font-style: bold; }
+.faceTag { display: none; }
+.faceValue { width: 40px; color: #a5dfd1; font-size: 11px; -unity-text-align: middle-right; }
+.adjustLine .unity-button.faceReset { width: 24px; height: 18px; font-size: 10px; margin: 0 0 0 5px; padding: 0; }
+
+.poseCard {
+    flex-shrink: 0; padding: 5px 6px; margin-top: 5px;
+    background-color: rgba(12, 22, 28, 0.72); border-radius: 8px;
+    border-width: 1px; border-color: rgba(153, 200, 182, 0.1);
+}
+.poseCard.changed { border-color: rgba(240, 213, 138, 0.5); }
+.poseCardHeader { flex-direction: row; align-items: center; height: 20px; margin-bottom: 1px; }
+.poseJointTitle { font-size: 12px; color: #9fdbcf; -unity-font-style: bold; flex-grow: 1; }
+.poseCard.changed .poseJointTitle { color: #f5e9b8; }
+.poseCardHeader .unity-button.poseJointReset { width: 46px; height: 18px; font-size: 10px; margin: 0; padding: 0; }
+.poseAxis { flex-shrink: 0; padding-top: 1px; }
+.poseAxisName { font-size: 11px; color: #b8ccc8; flex-grow: 1; }
+.poseAxis.changed .poseAxisName { color: #f5e9b8; }
+
+/* Dedicated 20-Slot Library Tab */
+.slotsPage { flex-direction: column; }
+.slotsActionCard { margin-bottom: 6px; }
+.slotInfo { font-size: 12px; color: #f5f1dc; -unity-font-style: bold; margin-bottom: 4px; white-space: normal; }
+.footer { flex-direction: row; margin-left: -2px; margin-right: -2px; }
+.footer .unity-button { flex-grow: 1; flex-basis: 0px; height: 30px; font-size: 12px; }
+.footer .unity-button.slotDelete { flex-grow: 0.78; }
+
+.slotList { flex-grow: 1; flex-shrink: 1; flex-basis: 0px; flex-direction: column; padding-right: 4px; }
+.slotCardBtn {
+    height: 36px; margin: 2px 0; padding: 4px 8px; border-radius: 8px;
+    background-color: rgba(16, 28, 35, 0.85); color: #89a29f;
+    border-width: 1px; border-color: rgba(153, 200, 182, 0.1);
+    -unity-text-align: middle-left; font-size: 12px;
+}
+.slotCardBtn:hover { background-color: rgba(37, 60, 69, 0.9); color: #f6f2e5; }
+.slotCardBtn.filled {
+    background-color: rgba(29, 51, 59, 0.92); color: #e4f0ec;
+    border-color: rgba(153, 200, 182, 0.34);
+}
+.slotCardBtn.selected {
+    background-color: #99c8b6; color: #0f2326; -unity-font-style: bold;
+    border-color: #f5f1dc;
+}
+
+/* Slim bottom status strip inside inspector */
+.statusBar {
+    flex-shrink: 0; height: 22px; margin-top: 4px; padding: 3px 2px 0 2px;
+    border-top-width: 1px; border-top-color: rgba(153, 200, 182, 0.12);
+    justify-content: center;
+}
+.status { font-size: 11px; color: #9fc7bc; -unity-text-align: middle-left; }
+
+/* Button variants */
+.unity-button.primary { background-color: #99c8b6; color: #0f2326; -unity-font-style: bold; border-color: #bde2d3; }
+.unity-button.primary:hover { background-color: #b4dccd; }
+.unity-button.armed, .unity-button.armed:hover { background-color: #d99b5e; color: #261406; -unity-font-style: bold; border-color: #f2c48d; }
+.unity-button.accentGhost { background-color: rgba(153, 200, 182, 0.14); color: #cde8de; border-color: rgba(153, 200, 182, 0.32); }
+.unity-button.accentGhost:hover { background-color: rgba(153, 200, 182, 0.26); color: #ffffff; }
+
+/* Floating Top Utility Bar */
+#topbar { position: absolute; left: 448px; right: 12px; top: 12px; flex-direction: row; justify-content: center; }
+.topbarBox {
+    flex-direction: row; align-items: center;
+    background-color: rgba(15, 25, 31, 0.88);
+    border-radius: 12px; border-width: 1px; border-color: rgba(153, 200, 182, 0.18);
+    padding: 4px 8px;
+}
+.topGroup { flex-direction: row; align-items: center; }
+.topTool { height: 26px; font-size: 12px; margin: 0 2px; padding: 0 10px; }
+.slotPill { background-color: rgba(12, 22, 28, 0.9); color: #9fdbcf; border-color: rgba(153, 200, 182, 0.25); }
+.slotPill:hover { background-color: #253d46; color: #f5f1dc; }
+.vDivider { width: 1px; height: 20px; background-color: rgba(153, 200, 182, 0.2); margin: 0 6px; flex-shrink: 0; }
+
+/* Stage hint right above bottom bar */
+#hintbar { position: absolute; left: 448px; right: 12px; bottom: 54px; align-items: center; }
+.hint {
+    font-size: 11px; color: #c4dad5; -unity-text-align: middle-center;
+    background-color: rgba(12, 21, 26, 0.72); border-radius: 8px; padding: 2px 10px;
+}
+
+/* Single-row Floating Bottom Stage Bar */
+#viewbar { position: absolute; left: 448px; right: 12px; bottom: 12px; flex-direction: column; align-items: center; }
+.viewbox {
+    flex-direction: row; align-items: center; justify-content: center;
+    background-color: rgba(15, 25, 31, 0.9);
+    border-radius: 12px; border-width: 1px; border-color: rgba(153, 200, 182, 0.18);
+    padding: 5px 8px;
+}
+.group { flex-direction: row; align-items: center; flex-shrink: 0; margin: 0 2px; }
+.segments { flex-direction: row; background-color: #0c151a; border-radius: 8px; padding: 1px; }
+.segments .unity-button { height: 26px; font-size: 12px; padding: 0 9px; margin: 1px; border-width: 0; }
+.picker { flex-direction: row; align-items: center; width: 168px; background-color: #0c151a; border-radius: 8px; padding: 1px; }
+.picker .unity-button.arrow { width: 26px; height: 26px; padding: 0; font-size: 14px; margin: 1px; border-width: 0; }
+.value { flex-grow: 1; font-size: 12px; color: #f5f0df; -unity-text-align: middle-center; }
+.unity-button.tool { height: 26px; min-width: 72px; font-size: 12px; margin: 0 2px; }
+.unity-button.tool.selected { background-color: #99c8b6; color: #0f2326; -unity-font-style: bold; }
 
 #companionBar { position: absolute; left: 16px; right: 16px; bottom: 16px; flex-direction: column; align-items: center; }
 #companionBar .hint { margin-bottom: 6px; }
-
-.faceTools { flex-direction: row; flex-shrink: 0; margin-top: 2px; }
-.faceTools .unity-button { flex-grow: 1; flex-basis: 0px; }
-.mocapRow { flex-direction: row; align-items: center; flex-shrink: 0; margin-top: 2px; }
-.mocapPicker { flex-direction: row; align-items: center; flex-grow: 1; flex-basis: 0px; background-color: #10202a; border-radius: 8px; padding: 1px; margin-right: 4px; }
-.mocapPicker .unity-button.arrow { width: 26px; padding: 0; font-size: 15px; margin: 1px; }
-.mocapBtn { width: 78px; flex-shrink: 0; }
-.mocapBtn.selected { background-color: #99c8b6; color: #112629; -unity-font-style: bold; }
-.faceRow { flex-shrink: 0; padding: 3px 6px 4px 2px; border-bottom-width: 1px; border-bottom-color: rgba(53, 84, 91, 0.35); }
-.faceName { color: #d5e2de; font-size: 13px; flex-grow: 1; }
-.faceRow.changed .faceName { color: #f5e9b8; -unity-font-style: bold; }
-.faceTag { font-size: 10px; color: #6e9296; margin-top: -2px; margin-bottom: 2px; }
-.faceValue { width: 42px; color: #a5dfd1; font-size: 12px; -unity-text-align: middle-right; }
-.adjustLine .unity-button.faceReset { width: 26px; height: 20px; font-size: 11px; margin: 0 0 0 6px; padding: 0; }
-
-.poseCard { flex-shrink: 0; padding: 4px 6px 5px 4px; margin-top: 4px; background-color: rgba(16, 32, 42, 0.55); border-radius: 6px; border-width: 1px; border-color: rgba(53, 84, 91, 0.45); }
-.poseCard.changed { border-color: rgba(240, 213, 138, 0.55); }
-.poseCardHeader { flex-direction: row; align-items: center; height: 22px; margin-bottom: 1px; }
-.poseJointTitle { font-size: 13px; color: #9fdbcf; -unity-font-style: bold; flex-grow: 1; }
-.poseCard.changed .poseJointTitle { color: #f5e9b8; }
-.poseCardHeader .unity-button.poseJointReset { width: 52px; height: 20px; font-size: 11px; margin: 0; padding: 0; }
-.poseAxis { flex-shrink: 0; padding-top: 1px; }
-.poseAxisName { font-size: 12px; color: #c9d8d5; flex-grow: 1; }
-.poseAxis.changed .poseAxisName { color: #f5e9b8; }

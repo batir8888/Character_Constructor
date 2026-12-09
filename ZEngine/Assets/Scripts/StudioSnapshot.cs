@@ -25,7 +25,7 @@ internal sealed class StudioSnapshot
     public float SoftGlute { get; set; } = 0.57f;
     public int Tone { get; set; }
     public string HairId { get; set; } = "";
-    public int KaguneChoice { get; set; } = 1;
+    public int KaguneChoice { get; set; }
     public int KaguneMove { get; set; }
 
     // Main character wardrobe
@@ -41,7 +41,13 @@ internal sealed class StudioSnapshot
     public float SecondHeight { get; set; } = 1f;
     public int SecondTop { get; set; }
     public int SecondBottom { get; set; }
+    public string SecondTopId { get; set; } = "";
+    public string SecondBottomId { get; set; } = "";
     public int SecondUnderwear { get; set; }
+    public int SecondHosiery { get; set; }
+    public int SecondPalette { get; set; }
+    public string SecondStockingsTears { get; set; } = "";
+    public Dictionary<string, float> SecondShapes { get; set; } = new(StringComparer.Ordinal);
 
     // Colors (dye name -> 24-bit RGB)
     public Dictionary<string, int> Dyes { get; set; } = new(StringComparer.Ordinal);
@@ -93,7 +99,13 @@ internal sealed class StudioSnapshot
             SecondHeight = SecondHeight,
             SecondTop = SecondTop,
             SecondBottom = SecondBottom,
+            SecondTopId = SecondTopId,
+            SecondBottomId = SecondBottomId,
             SecondUnderwear = SecondUnderwear,
+            SecondHosiery = SecondHosiery,
+            SecondPalette = SecondPalette,
+            SecondStockingsTears = SecondStockingsTears,
+            SecondShapes = new Dictionary<string, float>(SecondShapes, StringComparer.Ordinal),
             Dyes = new Dictionary<string, int>(Dyes, StringComparer.Ordinal),
             FacePreset = FacePreset,
             FaceWeights = new Dictionary<string, float>(FaceWeights, StringComparer.Ordinal),
@@ -125,14 +137,19 @@ internal sealed class StudioSnapshot
           .Append(KaguneChoice).Append('|').Append(KaguneMove).Append('|')
           .Append(TopId).Append('|').Append(BottomId).Append('|')
           .Append(Underwear).Append('|').Append(Hosiery).Append('|').Append(Palette).Append('|')
-          .Append(SecondTop).Append('|').Append(SecondBottom).Append('|').Append(SecondUnderwear).Append('|')
+          .Append(SecondTop).Append('|').Append(SecondBottom).Append('|')
+          .Append(SecondTopId).Append('|').Append(SecondBottomId).Append('|')
+          .Append(SecondUnderwear).Append('|').Append(SecondHosiery).Append('|').Append(SecondPalette).Append('|')
           .Append(Q(SecondHeight)).Append('|')
-          .Append(StockingsTears).Append('|')
+          .Append(StockingsTears).Append('|').Append(SecondStockingsTears).Append('|')
           .Append(FacePreset).Append('|')
           .Append(CustomPoseEnabled ? 1 : 0).Append('|').Append(PosePreset).Append('|').Append(Q(PoseRootY));
 
         sb.Append("#S:");
         foreach (var kv in Shapes.OrderBy(k => k.Key, StringComparer.Ordinal))
+            sb.Append(kv.Key).Append('=').Append(Q(kv.Value)).Append(';');
+        sb.Append("#S2:");
+        foreach (var kv in SecondShapes.OrderBy(k => k.Key, StringComparer.Ordinal))
             sb.Append(kv.Key).Append('=').Append(Q(kv.Value)).Append(';');
 
         sb.Append("#D:");
@@ -176,9 +193,13 @@ internal sealed class StudioSnapshot
             snap.HairId ??= "";
             snap.TopId ??= "";
             snap.BottomId ??= "";
+            snap.SecondTopId ??= "";
+            snap.SecondBottomId ??= "";
             snap.StockingsTears ??= "";
+            snap.SecondStockingsTears ??= "";
             snap.MotionClip ??= "Idle";
             snap.Shapes ??= new Dictionary<string, float>(StringComparer.Ordinal);
+            snap.SecondShapes ??= new Dictionary<string, float>(StringComparer.Ordinal);
             snap.Dyes ??= new Dictionary<string, int>(StringComparer.Ordinal);
             snap.FaceWeights ??= new Dictionary<string, float>(StringComparer.Ordinal);
             snap.PoseAngles ??= new Dictionary<string, float[]>(StringComparer.Ordinal);

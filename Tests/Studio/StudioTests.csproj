@@ -13,5 +13,9 @@
     <Compile Include="..\..\ZEngine\Assets\Scripts\UndoHistory.cs" Link="UndoHistory.cs" />
     <Compile Include="..\..\ZEngine\Assets\Scripts\ModelSlotStore.cs" Link="ModelSlotStore.cs" />
     <Compile Include="..\..\ZEngine\Assets\Scripts\PoseCatalog.cs" Link="PoseCatalog.cs" />
+    <Compile Include="..\..\ZEngine\Assets\Scripts\FaceCatalog.cs" Link="FaceCatalog.cs" />
+    <Compile Include="..\..\ZEngine\Assets\Scripts\RgbMocapFace.cs" Link="RgbMocapFace.cs" />
+    <Compile Include="..\..\ZEngine\Assets\Scripts\Wardrobe.cs" Link="Wardrobe.cs" />
+    <Compile Include="..\..\ZEngine\Assets\Scripts\MaterialCatalog.cs" Link="MaterialCatalog.cs" />
   </ItemGroup>
 </Project>

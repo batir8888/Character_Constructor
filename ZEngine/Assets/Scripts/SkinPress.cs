@@ -151,7 +151,10 @@ internal sealed class SkinPress
             var part=new ClothPart();
             part.Make(renderer,Enumerable.Range(0,rest.Length).ToArray());
             var found=new (int Point,float Share)[rest.Length][];
-            Parallel.For(0,rest.Length,v=>found[v]=surface.Under(rest[v]));
+            if(OperatingSystem.IsBrowser())
+                for(int v=0;v<rest.Length;v++) found[v]=surface.Under(rest[v]);
+            else
+                Parallel.For(0,rest.Length,v=>found[v]=surface.Under(rest[v]));
             part.First=new int[rest.Length+1];
             for(int v=0;v<rest.Length;v++) part.First[v+1]=part.First[v]+found[v].Length;
             part.Under=found.SelectMany(f=>f.Select(e=>e.Point)).ToArray();

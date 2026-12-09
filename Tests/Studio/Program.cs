@@ -58,7 +58,12 @@ static class Program
             SecondHeight = 0.95f + (seed % 3) * 0.05f,
             SecondTop = seed % 2,
             SecondBottom = (seed + 1) % 2,
+            SecondTopId = (seed % 3) switch { 0 => "Top", 1 => "Tee", _ => "Shirt" },
+            SecondBottomId = (seed % 5) switch { 0 => "Shorts", 1 => "CanvasShorts", 2 => "Jeans", 3 => "Skirt", _ => "LeatherPants" },
             SecondUnderwear = seed % 3,
+            SecondHosiery = seed % 2,
+            SecondPalette = seed % 3,
+            SecondStockingsTears = seed % 2 == 0 ? "1:18:3:0.015:0.4" : "",
             FacePreset = seed % 5,
             CustomPoseEnabled = seed % 2 == 1,
             PosePreset = seed % PoseCatalog.Presets.Length,
@@ -275,7 +280,161 @@ static class Program
                     AssertNear(m2[i, c], angles[i, c], 0.001f, $"double mirror [{i},{c}]");
         });
 
+        Run("FaceCatalog: 52 unique ARKit channels, case-insensitive lookup, valid presets", () =>
+        {
+            Assert(FaceCatalog.All.Length == 52, $"expected 52 ARKit channels, got {FaceCatalog.All.Length}");
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var entry in FaceCatalog.All)
+            {
+                Assert(seen.Add(entry.Key), $"duplicate ARKit key {entry.Key}");
+                Assert(FaceCatalog.IsArkit(entry.Key), $"IsArkit({entry.Key})");
+                Assert(FaceCatalog.IndexOf(entry.Key) >= 0, $"IndexOf({entry.Key})");
+                Assert(FaceCatalog.IndexOfIgnoreCase(entry.Key.ToUpperInvariant()) == FaceCatalog.IndexOf(entry.Key),
+                    $"case-insensitive lookup for {entry.Key}");
+            }
+            Assert(FaceCatalog.Presets.Length >= 8, "has composite emotion presets");
+            Assert(FaceCatalog.Presets[0].Weights.Length == 0, "preset 0 is neutral");
+            foreach (var preset in FaceCatalog.Presets)
+            {
+                foreach (var (key, value) in preset.Weights)
+                {
+                    Assert(FaceCatalog.IndexOf(key) >= 0, $"preset {preset.Name} invalid key {key}");
+                    Assert(value >= 0f && value <= 1f, $"preset {preset.Name} weight out of range for {key}");
+                }
+            }
+        });
+
+        Run("RgbMocapFaceClip: TSV + CSV parsing, missing-frame hold, interpolation and wrap-around", () =>
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), "CharStudioMocapTest_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+            try
+            {
+                // 1) RGB MoCap TSV with BOM, time rebase, and a 'missing' frame holding last valid values.
+                string tsvPath = Path.Combine(tempDir, "Test_Clip.txt");
+                File.WriteAllText(tsvPath,
+                    "\uFEFFexport_frame\texport_seconds\tstate\tjawOpen\tmouthSmileLeft\n" +
+                    "0\t10.0\ttracked\t0.0\t0.2\n" +
+                    "1\t10.5\tmissing\t0.9\t0.9\n" +
+                    "2\t11.0\ttracked\t1.0\t0.6\n");
+                var tsv = RgbMocapFaceClip.TryLoad(tsvPath);
+                Assert(tsv != null, "TSV loaded");
+                Assert(tsv!.MatchedChannels == 2, $"expected 2 matched channels, got {tsv.MatchedChannels}");
+                Assert(tsv.Frames.Length == 3, "3 frames parsed");
+                AssertNear(tsv.Duration, 1.0f, 0.001f, "duration rebased to 1.0s");
+
+                int jaw = FaceCatalog.IndexOf("jawOpen");
+                int smile = FaceCatalog.IndexOf("mouthSmileLeft");
+                var buf = new float[52];
+
+                // Frame 1 was 'missing' so it holds frame 0's values.
+                tsv.Sample(0.5f, buf);
+                AssertNear(buf[jaw], 0.0f, 0.001f, "missing frame held jawOpen=0");
+                AssertNear(buf[smile], 0.2f, 0.001f, "missing frame held mouthSmileLeft=0.2");
+
+                // Midpoint between frame 1 (t=0.5) and frame 2 (t=1.0).
+                tsv.Sample(0.75f, buf);
+                AssertNear(buf[jaw], 0.5f, 0.001f, "interpolated jawOpen");
+                AssertNear(buf[smile], 0.4f, 0.001f, "interpolated mouthSmileLeft");
+
+                // Wrap-around past Duration.
+                tsv.Sample(1.75f, buf);
+                AssertNear(buf[jaw], 0.5f, 0.001f, "wrapped jawOpen");
+
+                // 2) Live Link Face CSV with HH:MM:SS:FF timecode and PascalCase headers.
+                string csvPath = Path.Combine(tempDir, "LiveLink.csv");
+                File.WriteAllText(csvPath,
+                    "Timecode,BlendShapeCount,EyeBlinkLeft,JawOpen\n" +
+                    "00:00:01:00,2,0.0,0.0\n" +
+                    "00:00:01:30,2,1.0,0.5\n");
+                var csv = RgbMocapFaceClip.TryLoad(csvPath);
+                Assert(csv != null, "CSV loaded");
+                Assert(csv!.MatchedChannels == 2, "CSV matched PascalCase channels");
+                AssertNear(csv.Duration, 0.5f, 0.001f, "CSV 30 frames at 60fps = 0.5s");
+                csv.Sample(0.25f, buf);
+                AssertNear(buf[FaceCatalog.IndexOf("eyeBlinkLeft")], 0.5f, 0.001f, "CSV interpolated blink");
+
+                // 3) Invalid/non-ARKit file returns null cleanly.
+                string badPath = Path.Combine(tempDir, "Bad.txt");
+                File.WriteAllText(badPath, "foo\tbar\n1\t2\n");
+                Assert(RgbMocapFaceClip.TryLoad(badPath) == null, "unrelated TSV rejected cleanly");
+                Assert(RgbMocapFaceClip.Discover(tempDir).Length == 2, "Discover finds 2 valid clips");
+            }
+            finally
+            {
+                if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true);
+            }
+        });
+
+        Run("Wardrobe: loads real Main & Anime manifests, enforces ordering and validation", () =>
+        {
+            string repoRoot = FindRepoRoot();
+            var main = Wardrobe.Load(Path.Combine(repoRoot, "ZEngine", "Assets", "Character"));
+            var anime = Wardrobe.Load(Path.Combine(repoRoot, "ZEngine", "Assets", "Characters", "Anime"));
+
+            Assert(main.Length >= 6, $"Main wardrobe has {main.Length} items");
+            Assert(anime.Length >= 8, $"Anime wardrobe has {anime.Length} items");
+            Assert(!main[0].Bottom && main[^1].Bottom, "Main sorted tops before bottoms");
+            Assert(!anime[0].Bottom && anime[^1].Bottom, "Anime sorted tops before bottoms");
+            Assert(main.Single(g => g.id == "Skirt").showBriefs, "Main Skirt sets showBriefs");
+            Assert(anime.Single(g => g.id == "Top").plainColor, "Anime native Top sets plainColor");
+            Assert(anime.Single(g => g.id == "Shorts").plainColor, "Anime native Shorts sets plainColor");
+            Assert(!anime.Single(g => g.id == "Jeans").plainColor, "Anime transferred Jeans is tinted");
+
+            // Validation rejects invalid slot.
+            string tempDir = Path.Combine(Path.GetTempPath(), "CharStudioWardrobeTest_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+            try
+            {
+                File.WriteAllText(Path.Combine(tempDir, "Wardrobe.json"),
+                    "{\"garments\":[{\"id\":\"Hat\",\"label\":\"Hat\",\"slot\":\"head\",\"order\":0,\"dye\":\"hat\"}]}");
+                bool threw = false;
+                try { Wardrobe.Load(tempDir); } catch (InvalidDataException) { threw = true; }
+                Assert(threw, "invalid garment slot throws InvalidDataException");
+            }
+            finally
+            {
+                if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true);
+            }
+        });
+
+        Run("MaterialCatalog: loads real Main & Anime configs, handles #N suffixes and extras overrides", () =>
+        {
+            string repoRoot = FindRepoRoot();
+            var main = MaterialCatalog.Load(Path.Combine(repoRoot, "ZEngine", "Assets", "Character"));
+            var anime = MaterialCatalog.Load(Path.Combine(repoRoot, "ZEngine", "Assets", "Characters", "Anime"));
+
+            Assert(main.Count > 0 && anime.Count > 0, "catalogs non-empty");
+            Assert(main.Resolve("Porcelain skin#63") == new MaterialTag(MaterialRole.Skin, AnimeShaderKind.Skin), "Main skin#63");
+            Assert(main.Resolve("Бельё • резинка").Role == MaterialRole.UnderwearBand, "Main elastic band");
+            Assert(main.Resolve("Бельё • фурнитура").Role == MaterialRole.Hardware, "Main hardware");
+            Assert(main.Resolve("Чулки • капрон").Shader == AnimeShaderKind.Sheer, "Main sheer stockings");
+            Assert(main.Resolve("UnknownCloth") == new MaterialTag(MaterialRole.Cloth, AnimeShaderKind.Cloth), "default cloth");
+
+            Assert(anime.Resolve("Кожа#120") == new MaterialTag(MaterialRole.Skin, AnimeShaderKind.Skin), "Anime skin#120");
+            Assert(anime.Resolve("Металл фурнитуры").Role == MaterialRole.Hardware, "Anime hardware");
+            Assert(anime.Resolve("Кружево • полупрозрачное").Shader == AnimeShaderKind.Sheer, "Anime sheer lace");
+            Assert(anime.Resolve("Радужка") == new MaterialTag(MaterialRole.Eyes, AnimeShaderKind.Eye), "Anime iris");
+
+            // glTF extras override catalog entries.
+            var overridden = main.Resolve("UnknownCustom", extrasRole: "Hardware", extrasShader: "Flat");
+            Assert(overridden == new MaterialTag(MaterialRole.Hardware, AnimeShaderKind.Flat), "extras override");
+            Assert(MaterialCatalog.ShaderFileName(AnimeShaderKind.Sheer) == "Assets/Shaders/AnimeSheer.shader", "shader path");
+        });
+
         Console.WriteLine($"Summary: {passed} passed, {failed} failed.");
         return failed == 0 ? 0 : 1;
+    }
+
+    static string FindRepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null)
+        {
+            if (Directory.Exists(Path.Combine(dir.FullName, "ZEngine", "Assets")))
+                return dir.FullName;
+            dir = dir.Parent;
+        }
+        throw new DirectoryNotFoundException("Repository root containing ZEngine/Assets not found.");
     }
 }

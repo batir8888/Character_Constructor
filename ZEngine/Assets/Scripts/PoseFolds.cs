@@ -28,6 +28,11 @@ internal sealed class PoseFolds
 
     internal PoseFolds(GameObject rig, GameObject[] garments, CharacterShapes shapes)
     {
+        AddCharacter(rig, garments, shapes);
+    }
+
+    internal void AddCharacter(GameObject rig, GameObject[] garments, CharacterShapes shapes)
+    {
         var bones = new Dictionary<string, Transform>(StringComparer.Ordinal);
         foreach (var bone in rig.GetComponentsInChildren<Transform>(true)) bones[bone.gameObject.name] = bone;
         foreach (var owner in garments)

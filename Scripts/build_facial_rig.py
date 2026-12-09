@@ -14,7 +14,7 @@ import bmesh
 import bpy
 from mathutils import Euler, Matrix, Vector
 
-sys.path.insert(0, os.path.expanduser(r"~\.gemini\config\skills\blender-mesh-modeling\scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 import meshkit as mk
 
 # Canonical 52 Apple ARKit / MediaPipe / RGB Mocap blendshape names (exact spelling & order).
@@ -446,7 +446,8 @@ def build_arkit_shape_keys(body_obj, topo):
         if i in eye_all or i in brow_all or i in lash_all:
             return 0.0
         if i in tongue:
-            return 0.45
+            t_fwd = clamp01((-0.005 - p.y) / (-0.005 - (-0.0422)))
+            return 0.72 + 0.14 * t_fwd
         if p.z > 0.898 or p.y > 0.018:
             return 0.0
         lw = lip_lower_w[i]
@@ -757,6 +758,8 @@ def build_arkit_shape_keys(body_obj, topo):
         w = jaw_weight(i, p)
         if w < 1e-4:
             return None
+        if i in tongue:
+            return Vector((0.0, -0.0032 * w, 0.0))
         return Vector((0.0, -0.0055 * w, 0.0))
     add_key("jawForward", fn_jaw_forward)
 
@@ -766,6 +769,8 @@ def build_arkit_shape_keys(body_obj, topo):
                 w = jaw_weight(i, p)
                 if w < 1e-4:
                     return None
+                if i in tongue:
+                    return Vector((s * 0.0040 * w, 0.0, -0.0004 * w))
                 return Vector((s * 0.0068 * w, 0.0, -0.0006 * w))
             return fn
         add_key(f"jaw{sfx}", make_jaw_side())
@@ -775,7 +780,12 @@ def build_arkit_shape_keys(body_obj, topo):
         if w < 1e-4:
             return None
         rot = Matrix.Rotation(0.30 * w, 3, 'X')
-        return (jaw_pivot + rot @ (p - jaw_pivot)) - p
+        delta = (jaw_pivot + rot @ (p - jaw_pivot)) - p
+        if i in tongue:
+            t_fwd = clamp01((-0.005 - p.y) / (-0.005 - (-0.0422)))
+            delta.z -= 0.0045 * (0.55 + 0.45 * t_fwd)
+            delta.y += 0.0018 * t_fwd
+        return delta
     add_key("jawOpen", fn_jaw_open)
 
     # =========================================================================
@@ -800,15 +810,18 @@ def build_arkit_shape_keys(body_obj, topo):
     for side, sfx in [(+1, "Left"), (-1, "Right")]:
         def make_dimple(s=side):
             def fn(i, p):
-                if i in eye_all or i in brow_all or i in lash_all or i in tongue:
+                if i in eye_all or i in brow_all or i in lash_all:
                     return None
+                if i in tongue:
+                    return Vector((0.0, 0.0014 * side_mask(p.x, s, 0.008), 0.0))
                 if p.y > -0.018 or p.z < 0.864 or p.z > 0.896:
                     return None
                 d = (p - Vector((s * corner_x, -0.0435, mouth_z))).length
                 w = gauss(d, 0.011) * side_mask(p.x, s, 0.004)
                 if w < 1e-4:
                     return None
-                return Vector((s * 0.0022 * w, 0.0046 * w, 0.0005 * w))
+                lat = 0.20 + 0.80 * smoothstep(0.004, 0.012, abs(p.x))
+                return Vector((s * 0.0022 * w, 0.0038 * w * lat, 0.0005 * w))
             return fn
         add_key(f"mouthDimple{sfx}", make_dimple())
 
@@ -880,15 +893,17 @@ def build_arkit_shape_keys(body_obj, topo):
     for side, sfx in [(+1, "Left"), (-1, "Right")]:
         def make_press(s=side):
             def fn(i, p):
-                if i in eye_all or i in brow_all or i in lash_all or i in tongue:
+                if i in eye_all or i in brow_all or i in lash_all:
                     return None
+                if i in tongue:
+                    return Vector((0.0, 0.0014 * side_mask(p.x, s, 0.008), 0.0))
                 mw = mouth_front_weight(p, radius_x=0.018, radius_z=0.010)
                 w = mw * side_mask(p.x, s, 0.004)
                 if w < 1e-4:
                     return None
                 zl = z_lip_curve(p.x)
                 dz = (zl - p.z) * 0.55 * w
-                dy = 0.0022 * w
+                dy = 0.0014 * w
                 return Vector((0.0, dy, dz))
             return fn
         add_key(f"mouthPress{sfx}", make_press())
@@ -909,14 +924,16 @@ def build_arkit_shape_keys(body_obj, topo):
 
     # mouthRollLower / mouthRollUpper
     def fn_roll_lower(i, p):
-        if i in eye_all or i in brow_all or i in lash_all or i in tongue:
+        if i in eye_all or i in brow_all or i in lash_all:
             return None
+        if i in tongue:
+            return Vector((0.0, 0.0022, -0.0006))
         lw = lip_lower_w[i]
         mw = mouth_front_weight(p, radius_x=0.016, radius_z=0.009)
         w = lw * mw
         if w < 1e-4:
             return None
-        return Vector((0.0, 0.0046 * w, 0.0022 * w))
+        return Vector((0.0, 0.0022 * w, 0.0024 * w))
     add_key("mouthRollLower", fn_roll_lower)
 
     def fn_roll_upper(i, p):
@@ -927,7 +944,7 @@ def build_arkit_shape_keys(body_obj, topo):
         w = uw * mw
         if w < 1e-4:
             return None
-        return Vector((0.0, 0.0044 * w, -0.0022 * w))
+        return Vector((0.0, 0.0022 * w, -0.0024 * w))
     add_key("mouthRollUpper", fn_roll_upper)
 
     # mouthShrugLower / mouthShrugUpper
@@ -957,16 +974,19 @@ def build_arkit_shape_keys(body_obj, topo):
     for side, sfx in [(+1, "Left"), (-1, "Right")]:
         def make_smile(s=side):
             def fn(i, p):
-                if i in eye_all or i in brow_all or i in lash_all or i in tongue:
+                if i in eye_all or i in brow_all or i in lash_all:
                     return None
+                if i in tongue:
+                    return Vector((0.0, 0.0018 * side_mask(p.x, s, 0.008), 0.0004 * side_mask(p.x, s, 0.008)))
                 if p.y > -0.016 or p.z < 0.864 or p.z > 0.906:
                     return None
                 d = (p - Vector((s * corner_x, -0.0435, mouth_z))).length
                 w = gauss(d, 0.0135) * side_mask(p.x, s, 0.0045)
                 if w < 1e-4:
                     return None
-                # Corner sweeps UP, OUT, and slightly BACK along cheek contour
-                return Vector((s * 0.0048 * w, 0.0038 * w, 0.0062 * w))
+                lat = 0.15 + 0.85 * smoothstep(0.004, 0.012, abs(p.x))
+                # Corner sweeps UP, OUT, and slightly BACK along cheek contour while front glides over incisors
+                return Vector((s * 0.0048 * w, 0.0036 * w * lat, 0.0062 * w))
             return fn
         add_key(f"mouthSmile{sfx}", make_smile())
 
@@ -974,15 +994,18 @@ def build_arkit_shape_keys(body_obj, topo):
     for side, sfx in [(+1, "Left"), (-1, "Right")]:
         def make_stretch(s=side):
             def fn(i, p):
-                if i in eye_all or i in brow_all or i in lash_all or i in tongue:
+                if i in eye_all or i in brow_all or i in lash_all:
                     return None
+                if i in tongue:
+                    return Vector((0.0, 0.0014 * side_mask(p.x, s, 0.008), 0.0))
                 if p.y > -0.016 or p.z < 0.862 or p.z > 0.896:
                     return None
                 d = (p - Vector((s * corner_x, -0.0435, mouth_z))).length
                 w = gauss(d, 0.013) * side_mask(p.x, s, 0.004)
                 if w < 1e-4:
                     return None
-                return Vector((s * 0.0064 * w, 0.0028 * w, -0.0018 * w))
+                lat = 0.20 + 0.80 * smoothstep(0.004, 0.012, abs(p.x))
+                return Vector((s * 0.0064 * w, 0.0026 * w * lat, -0.0018 * w))
             return fn
         add_key(f"mouthStretch{sfx}", make_stretch())
 
@@ -1029,12 +1052,15 @@ def build_arkit_shape_keys(body_obj, topo):
     def fn_tongue_out(i, p):
         if i not in tongue:
             return None
-        # Extend tongue forward out through lips; tip moves farther & curves slightly downward
-        # Tongue rest Y is [-0.0422 (tip) .. -0.0032 (root)]
+        # Flatten the resting tongue into a sleek blade passing cleanly between upper teeth and lower lip,
+        # curling gently downward only after clearing the front lower lip.
         t_front = clamp01((-0.005 - p.y) / (-0.005 - (-0.0422)))
-        dy = -0.0205 * (0.22 + 0.78 * t_front)
-        dz = -0.0068 * (t_front ** 1.25)
-        dx = -p.x * 0.22 * t_front
+        z_mid_t = 0.8832 - 0.0020 * t_front
+        dz_flat = (z_mid_t - p.z) * (0.74 * (t_front ** 0.65))
+        tip_drop = max(0.0, (t_front - 0.62) / 0.38) ** 2.0
+        dz = dz_flat + 0.0036 * (t_front ** 0.72) - 0.0032 * tip_drop
+        dy = -0.0220 * (0.18 + 0.82 * t_front)
+        dx = -p.x * 0.32 * t_front
         return Vector((dx, dy, dz))
     add_key("tongueOut", fn_tongue_out)
 

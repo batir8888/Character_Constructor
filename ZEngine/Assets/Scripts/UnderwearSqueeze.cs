@@ -118,8 +118,9 @@ internal sealed class UnderwearSqueeze
         var near=new Cells(piece.Points,End);
         var low=new float3(float.MaxValue);var high=new float3(float.MinValue);
         foreach(var q in piece.Points){low=math.min(low,q);high=math.max(high,q);}
-        // Each point of the skin is found on its own, so they are shared between the cores.
-        Parallel.For(0,points.Length,v=>
+        // Each point of the skin is found on its own, so they are shared between the cores on desktop.
+        // On browser-wasm, synchronous Parallel.For on the main thread can exhaust the fixed pthread pool and deadlock.
+        void Compute(int v)
         {
             var p=points[v];var n=normals[v];
             if(math.any(p<low-End) || math.any(p>high+End)) return;
@@ -147,7 +148,11 @@ internal sealed class UnderwearSqueeze
                 float roll=Roll*strength*(distance<Crest ? Smooth(Level,Crest,distance) : 1-Smooth(Crest,End,distance));
                 field.Upper[v]=roll*upper;field.Lower[v]=roll*(1-upper);
             }
-        });
+        }
+        if(OperatingSystem.IsBrowser())
+            for(int v=0;v<points.Length;v++) Compute(v);
+        else
+            Parallel.For(0,points.Length,Compute);
         return field;
     }
 }

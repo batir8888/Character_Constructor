@@ -1,12 +1,10 @@
 #nullable enable
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
 
-// One garment of the wardrobe. Export_ZEngine.py takes these descriptions from the models
-// themselves, so a new garment needs no change here.
+// One garment of the wardrobe loaded from Wardrobe.json alongside the character glTF.
 internal sealed class Garment
 {
     public string id { get; set; } = "";
@@ -15,6 +13,8 @@ internal sealed class Garment
     public int order { get; set; }
     public string dye { get; set; } = "";
     public bool showBriefs { get; set; }
+    // Plain-textured garments take their dye colour directly without multiplying by the wardrobe palette tint.
+    public bool plainColor { get; set; }
     internal bool Bottom => slot == "bottom";
 }
 

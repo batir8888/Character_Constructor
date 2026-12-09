@@ -7,6 +7,7 @@ Usage:
 import math
 import os
 import sys
+import tempfile
 
 import bmesh
 import bpy
@@ -14,9 +15,9 @@ import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
-SKILL_SCRIPTS = os.path.expanduser(r"~\.gemini\config\skills\blender-mesh-modeling\scripts")
-if SKILL_SCRIPTS not in sys.path:
-    sys.path.insert(0, SKILL_SCRIPTS)
+LIB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib")
+if LIB_DIR not in sys.path:
+    sys.path.insert(0, LIB_DIR)
 
 import meshkit as mk
 import viewkit
@@ -26,8 +27,8 @@ import _img
 PROJECT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT_BLEND = os.path.join(PROJECT_DIR, "ZZZ_Ponytail_Hair.blend")
 OUT_PREVIEW = os.path.join(PROJECT_DIR, "Previews", "ZZZ_Ponytail_Hair_Sheet.png")
-TMP_DIR = r"C:\Temp\bmm\zzz_hair"
-REF_IMAGE = r"C:\Users\arvin\.gemini\antigravity\brain\6baa8e5c-dcf6-4102-802c-deb395bfdcdd\.user_uploaded\media_1796228422974_aca61df5.jpg"
+TMP_DIR = os.path.join(tempfile.gettempdir(), "bmm", "zzz_hair")
+REF_IMAGE = os.environ.get("ZZZ_HAIR_REF_IMAGE", "")
 
 HEAD_CENTER = Vector((0.0, 0.008, 0.935))
 TIE_CENTER = Vector((0.012, 0.068, 0.986))

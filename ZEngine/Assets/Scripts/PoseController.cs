@@ -1,17 +1,15 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using ZEngine;
 using ZEngine.UIElements;
 
-// Interactive custom pose editor for both Main and Anime characters.
-// Applies deterministic bone-angle offsets over Idle frame 0 in LateStep (before PoseFolds,
-// CharacterDynamics, Stockings and Kagune so cloth, folds, hair and attachments follow the custom pose).
-public partial class CharacterStudio
+// Interactive custom pose editor supporting any number of registered CharacterActors.
+// Applies deterministic local bone-angle deltas over Idle frame 0 at the start of LateStep.
+internal sealed class PoseController
 {
-    static readonly string[] poseModes = { "Анимация", "Своя поза" };
+    static readonly string[] PoseModes = { "Анимация", "Своя поза" };
 
     sealed class RigPoseBinding
     {
@@ -64,8 +62,7 @@ public partial class CharacterStudio
 
             slider.RegisterValueChangedCallback<float>(e =>
             {
-                float raw = e.newValue * Sign;
-                onEdit(jointIndex, Component, raw, false);
+                onEdit(jointIndex, Component, e.newValue * Sign, false);
                 ShowValue(e.newValue);
             });
             reset.clicked += () =>
@@ -139,25 +136,100 @@ public partial class CharacterStudio
         }
     }
 
+    readonly Dictionary<CharacterActor, RigPoseBinding> bindings = new();
     readonly float[,] poseAngles = new float[PoseCatalog.Joints.Length, 3];
     float poseRootY;
-    bool customPoseEnabled;
     int posePreset;
     int poseGroup;
 
-    RigPoseBinding mainPoseRig = null!;
-    RigPoseBinding? secondPoseRig;
-    ChoiceGroup poseModeChoice = null!, posePresetChoice = null!, poseGroupChoice = null!;
-    PoseJointCard[] poseCards = Array.Empty<PoseJointCard>();
-    VisualElement poseRootCard = null!;
-    Slider poseRootSlider = null!;
-    Label poseRootValue = null!;
-    Button poseRootReset = null!;
-    bool poseReady;
+    readonly ChoiceGroup modeChoice, presetChoice, groupChoice;
+    readonly PoseJointCard[] cards;
+    readonly VisualElement rootCard;
+    readonly Slider rootSlider;
+    readonly Label rootValue;
+    readonly Button rootReset;
 
-    RigPoseBinding ActivePoseRig => Second && secondPoseRig != null ? secondPoseRig : mainPoseRig;
+    readonly Func<CharacterActor> getActiveActor;
+    readonly Action onEnterPoseBase;
+    readonly Action onExitToAnimation;
+    readonly Action onRefreshStudio;
+    readonly Action<string?, string> onCommitHistory;
+    readonly Action<string> onStatus;
 
-    static RigPoseBinding BindPoseRig(GameObject rigRoot)
+    internal bool Enabled { get; private set; }
+
+    internal PoseController(
+        IReadOnlyList<CharacterActor> actors,
+        VisualElement root,
+        Func<CharacterActor> getActiveActor,
+        Action onEnterPoseBase,
+        Action onExitToAnimation,
+        Action onRefreshStudio,
+        Action<string?, string> onCommitHistory,
+        Action<string> onStatus)
+    {
+        this.getActiveActor = getActiveActor;
+        this.onEnterPoseBase = onEnterPoseBase;
+        this.onExitToAnimation = onExitToAnimation;
+        this.onRefreshStudio = onRefreshStudio;
+        this.onCommitHistory = onCommitHistory;
+        this.onStatus = onStatus;
+
+        foreach (var actor in actors)
+            bindings[actor] = BindRig(actor.Rig);
+
+        modeChoice = new ChoiceGroup(root, "poseModes", PoseModes, i => SetEnabled(i == 1, recordHistory: true));
+        root.Q<Button>("poseResetAll")!.clicked += () => ResetAll(exitCustomMode: true, recordHistory: true);
+        root.Q<Button>("poseMirror")!.clicked += Mirror;
+
+        presetChoice = new ChoiceGroup(
+            root, "posePresets",
+            PoseCatalog.Presets.Select(p => p.Name).ToArray(),
+            i => ApplyPreset(i, recordHistory: true));
+
+        groupChoice = new ChoiceGroup(root, "poseGroups", PoseCatalog.Groups, ShowGroup);
+
+        var list = root.Q<VisualElement>("poseSliders")!;
+
+        rootCard = new VisualElement();
+        rootCard.AddToClassList("poseCard");
+        var rootLine = new VisualElement();
+        rootLine.AddToClassList("adjustLine");
+        var rootCaption = new Label("Высота таза");
+        rootCaption.AddToClassList("poseJointTitle");
+        rootValue = new Label("0 см");
+        rootValue.AddToClassList("faceValue");
+        rootReset = new Button { name = "poseReset_RootY", text = "0" };
+        rootReset.AddToClassList("faceReset");
+        rootSlider = new Slider
+        {
+            name = "pose_RootY",
+            lowValue = PoseCatalog.RootYMin,
+            highValue = PoseCatalog.RootYMax,
+        };
+        rootSlider.AddToClassList("adjustSlider");
+        rootSlider.SetValueWithoutNotify(0f);
+        rootSlider.RegisterValueChangedCallback<float>(e => OnRootYChanged(e.newValue, discrete: false));
+        rootReset.clicked += () => OnRootYChanged(0f, discrete: true);
+        rootLine.Add(rootCaption);
+        rootLine.Add(rootValue);
+        rootLine.Add(rootReset);
+        rootCard.Add(rootLine);
+        rootCard.Add(rootSlider);
+        list.Add(rootCard);
+
+        cards = new PoseJointCard[PoseCatalog.Joints.Length];
+        for (int i = 0; i < PoseCatalog.Joints.Length; i++)
+        {
+            cards[i] = new PoseJointCard(i, PoseCatalog.Joints[i], OnAxisChanged, OnJointReset);
+            list.Add(cards[i].Element);
+        }
+
+        ShowGroup(0);
+        SyncUi();
+    }
+
+    static RigPoseBinding BindRig(GameObject rigRoot)
     {
         var binding = new RigPoseBinding { NeedsCapture = true, CaptureDelayFrames = 1 };
         var byName = new Dictionary<string, Transform>(StringComparer.Ordinal);
@@ -170,158 +242,98 @@ public partial class CharacterStudio
         return binding;
     }
 
-    void SetUpPose(VisualElement root)
-    {
-        mainPoseRig = BindPoseRig(rig);
-        if (second != null)
-            secondPoseRig = BindPoseRig(second.transform.Find("Rig")!.gameObject);
-
-        poseModeChoice = new ChoiceGroup(root, "poseModes", poseModes, i => SetCustomPoseEnabled(i == 1, recordHistory: true));
-        root.Q<Button>("poseResetAll")!.clicked += () => ResetCustomPose(exitCustomMode: true, recordHistory: true);
-        root.Q<Button>("poseMirror")!.clicked += MirrorCustomPose;
-
-        posePresetChoice = new ChoiceGroup(
-            root, "posePresets",
-            PoseCatalog.Presets.Select(p => p.Name).ToArray(),
-            i => ApplyPosePreset(i, recordHistory: true));
-
-        poseGroupChoice = new ChoiceGroup(root, "poseGroups", PoseCatalog.Groups, ShowPoseGroup);
-
-        var list = root.Q<VisualElement>("poseSliders")!;
-
-        // Pelvis vertical height offset control (lets crouch / jump poses sit naturally on the dais).
-        poseRootCard = new VisualElement();
-        poseRootCard.AddToClassList("poseCard");
-        var rootLine = new VisualElement();
-        rootLine.AddToClassList("adjustLine");
-        var rootCaption = new Label("Высота таза");
-        rootCaption.AddToClassList("poseJointTitle");
-        poseRootValue = new Label("0 см");
-        poseRootValue.AddToClassList("faceValue");
-        poseRootReset = new Button { name = "poseReset_RootY", text = "0" };
-        poseRootReset.AddToClassList("faceReset");
-        poseRootSlider = new Slider
-        {
-            name = "pose_RootY",
-            lowValue = PoseCatalog.RootYMin,
-            highValue = PoseCatalog.RootYMax,
-        };
-        poseRootSlider.AddToClassList("adjustSlider");
-        poseRootSlider.SetValueWithoutNotify(0f);
-        poseRootSlider.RegisterValueChangedCallback<float>(e =>
-        {
-            OnPoseRootYChanged(e.newValue, discrete: false);
-        });
-        poseRootReset.clicked += () => OnPoseRootYChanged(0f, discrete: true);
-        rootLine.Add(rootCaption);
-        rootLine.Add(poseRootValue);
-        rootLine.Add(poseRootReset);
-        poseRootCard.Add(rootLine);
-        poseRootCard.Add(poseRootSlider);
-        list.Add(poseRootCard);
-
-        poseCards = new PoseJointCard[PoseCatalog.Joints.Length];
-        for (int i = 0; i < PoseCatalog.Joints.Length; i++)
-        {
-            poseCards[i] = new PoseJointCard(i, PoseCatalog.Joints[i], OnPoseAxisChanged, OnPoseJointReset);
-            list.Add(poseCards[i].Element);
-        }
-
-        poseReady = true;
-        ShowPoseGroup(0);
-        SyncPoseUi();
-    }
-
-    void ShowPoseGroup(int groupIndex)
+    void ShowGroup(int groupIndex)
     {
         poseGroup = Math.Clamp(groupIndex, 0, PoseCatalog.Groups.Length - 1);
-        poseGroupChoice.Show(poseGroup);
+        groupChoice.Show(poseGroup);
         string wanted = PoseCatalog.Groups[poseGroup];
-        poseRootCard.style.display = poseGroup == 0 || wanted == "Корпус" ? DisplayStyle.Flex : DisplayStyle.None;
-        foreach (var card in poseCards)
+        rootCard.style.display = poseGroup == 0 || wanted == "Корпус" ? DisplayStyle.Flex : DisplayStyle.None;
+        foreach (var card in cards)
             card.Element.style.display = poseGroup == 0 || card.Group == wanted ? DisplayStyle.Flex : DisplayStyle.None;
     }
 
-    void SetCustomPoseEnabled(bool enabled, bool recordHistory)
+    internal void SetEnabled(bool enabled, bool recordHistory)
     {
-        if (enabled == customPoseEnabled)
+        if (enabled == Enabled)
         {
-            SyncPoseUi();
+            SyncUi();
             return;
         }
-        customPoseEnabled = enabled;
-        if (customPoseEnabled)
+        Enabled = enabled;
+        if (Enabled)
         {
-            EnterPoseBase();
-            values["status"].text = "Режим своей позы";
+            EnterPoseBase(getActiveActor());
+            onStatus("Режим своей позы");
         }
         else
         {
-            RestoreRigBase(ActivePoseRig);
-            Play();
-            values["status"].text = "Возврат к анимации";
+            RestoreRigBase(getActiveActor());
+            onExitToAnimation();
+            onStatus("Возврат к анимации");
         }
-        SyncPoseUi();
-        Refresh();
-        if (recordHistory) CommitHistory(label: customPoseEnabled ? "Своя поза" : "Анимация");
+        SyncUi();
+        onRefreshStudio();
+        if (recordHistory) onCommitHistory(null, Enabled ? "Своя поза" : "Анимация");
     }
 
-    // Parks the active animator cleanly on Idle frame 0 so custom joint angles are deterministic across restarts.
-    void EnterPoseBase()
+    // Disables custom pose mode cleanly when the user picks an animation clip.
+    internal bool ExitForMotion(CharacterActor activeActor)
     {
-        motionAudio?.Stop();
-        dynamics.Reset();
-        animator.Play("Idle", 0f);
-        animator.speed = 0f;
-        var binding = ActivePoseRig;
-        if (!binding.Captured)
+        if (!Enabled) return false;
+        Enabled = false;
+        RestoreRigBase(activeActor);
+        SyncUi();
+        return true;
+    }
+
+    internal void EnterPoseBase(CharacterActor activeActor)
+    {
+        onEnterPoseBase();
+        if (bindings.TryGetValue(activeActor, out var binding) && !binding.Captured)
         {
             binding.NeedsCapture = true;
             binding.CaptureDelayFrames = 1;
         }
     }
 
-    void OnPoseRootYChanged(float value, bool discrete)
+    void OnRootYChanged(float value, bool discrete)
     {
         poseRootY = Math.Clamp(value, PoseCatalog.RootYMin, PoseCatalog.RootYMax);
         posePreset = -1;
-        if (!customPoseEnabled)
+        if (!Enabled)
         {
-            customPoseEnabled = true;
-            EnterPoseBase();
+            Enabled = true;
+            EnterPoseBase(getActiveActor());
         }
-        SyncPoseUi();
-        ShowSaveState();
-        CommitHistory(discrete ? null : "pose:RootY", discrete ? "Сброс высоты таза" : "Высота таза");
+        SyncUi();
+        onCommitHistory(discrete ? null : "pose:RootY", discrete ? "Сброс высоты таза" : "Высота таза");
     }
 
-    void OnPoseAxisChanged(int jointIndex, int component, float rawDegrees, bool discrete)
+    void OnAxisChanged(int jointIndex, int component, float rawDegrees, bool discrete)
     {
         poseAngles[jointIndex, component] = PoseCatalog.ClampAxis(PoseCatalog.Joints[jointIndex], component, rawDegrees);
         posePreset = -1;
-        if (!customPoseEnabled)
+        if (!Enabled)
         {
-            customPoseEnabled = true;
-            EnterPoseBase();
+            Enabled = true;
+            EnterPoseBase(getActiveActor());
         }
-        SyncPoseUi();
-        ShowSaveState();
+        SyncUi();
         string bone = PoseCatalog.Joints[jointIndex].Bone;
-        CommitHistory(discrete ? null : $"pose:{bone}.{component}", PoseCatalog.Joints[jointIndex].Label);
+        onCommitHistory(discrete ? null : $"pose:{bone}.{component}", PoseCatalog.Joints[jointIndex].Label);
     }
 
-    void OnPoseJointReset(int jointIndex)
+    void OnJointReset(int jointIndex)
     {
         poseAngles[jointIndex, 0] = 0f;
         poseAngles[jointIndex, 1] = 0f;
         poseAngles[jointIndex, 2] = 0f;
         posePreset = IsPoseZero() ? 0 : -1;
-        SyncPoseUi();
-        ShowSaveState();
-        CommitHistory(label: "Сброс: " + PoseCatalog.Joints[jointIndex].Label);
+        SyncUi();
+        onCommitHistory(null, "Сброс: " + PoseCatalog.Joints[jointIndex].Label);
     }
 
-    void ApplyPosePreset(int presetIndex, bool recordHistory)
+    internal void ApplyPreset(int presetIndex, bool recordHistory)
     {
         posePreset = Math.Clamp(presetIndex, 0, PoseCatalog.Presets.Length - 1);
         Array.Clear(poseAngles, 0, poseAngles.Length);
@@ -337,60 +349,58 @@ public partial class CharacterStudio
         }
         if (posePreset == 0)
         {
-            // "Исходная" returns smoothly to the original pose.
-            if (customPoseEnabled)
+            if (Enabled)
             {
-                customPoseEnabled = false;
-                RestoreRigBase(ActivePoseRig);
-                Play();
+                Enabled = false;
+                RestoreRigBase(getActiveActor());
+                onExitToAnimation();
             }
-            values["status"].text = "Исходная поза восстановлена";
+            onStatus("Исходная поза восстановлена");
         }
         else
         {
-            if (!customPoseEnabled)
+            if (!Enabled)
             {
-                customPoseEnabled = true;
-                EnterPoseBase();
+                Enabled = true;
+                EnterPoseBase(getActiveActor());
             }
-            values["status"].text = "Поза: " + preset.Name;
+            onStatus("Поза: " + preset.Name);
         }
-        SyncPoseUi();
-        Refresh();
-        if (recordHistory) CommitHistory(label: "Поза: " + preset.Name);
+        SyncUi();
+        onRefreshStudio();
+        if (recordHistory) onCommitHistory(null, "Поза: " + preset.Name);
     }
 
-    void ResetCustomPose(bool exitCustomMode, bool recordHistory)
+    internal void ResetAll(bool exitCustomMode, bool recordHistory)
     {
         Array.Clear(poseAngles, 0, poseAngles.Length);
         poseRootY = 0f;
         posePreset = 0;
-        if (exitCustomMode && customPoseEnabled)
+        if (exitCustomMode && Enabled)
         {
-            customPoseEnabled = false;
-            RestoreRigBase(ActivePoseRig);
-            Play();
+            Enabled = false;
+            RestoreRigBase(getActiveActor());
+            onExitToAnimation();
         }
-        SyncPoseUi();
-        Refresh();
-        values["status"].text = "Исходная поза восстановлена";
-        if (recordHistory) CommitHistory(label: "Исходная поза");
+        SyncUi();
+        onRefreshStudio();
+        onStatus("Исходная поза восстановлена");
+        if (recordHistory) onCommitHistory(null, "Исходная поза");
     }
 
-    void MirrorCustomPose()
+    void Mirror()
     {
         var mirrored = PoseCatalog.Mirror(poseAngles);
         Array.Copy(mirrored, poseAngles, poseAngles.Length);
         posePreset = IsPoseZero() ? 0 : -1;
-        if (!customPoseEnabled && !IsPoseZero())
+        if (!Enabled && !IsPoseZero())
         {
-            customPoseEnabled = true;
-            EnterPoseBase();
+            Enabled = true;
+            EnterPoseBase(getActiveActor());
         }
-        SyncPoseUi();
-        ShowSaveState();
-        values["status"].text = "Поза отражена Л / П";
-        CommitHistory(label: "Отразить позу");
+        SyncUi();
+        onStatus("Поза отражена Л / П");
+        onCommitHistory(null, "Отразить позу");
     }
 
     bool IsPoseZero()
@@ -402,27 +412,25 @@ public partial class CharacterStudio
         return true;
     }
 
-    void SyncPoseUi()
+    internal void SyncUi()
     {
-        if (!poseReady) return;
-        poseModeChoice.Show(customPoseEnabled ? 1 : 0);
-        posePresetChoice.Show(posePreset);
+        modeChoice.Show(Enabled ? 1 : 0);
+        presetChoice.Show(posePreset);
 
-        poseRootSlider.SetValueWithoutNotify(poseRootY);
+        rootSlider.SetValueWithoutNotify(poseRootY);
         int cm = (int)MathF.Round(poseRootY * 100f);
-        poseRootValue.text = cm > 0 ? $"+{cm} см" : $"{cm} см";
+        rootValue.text = cm > 0 ? $"+{cm} см" : $"{cm} см";
         bool rootChanged = MathF.Abs(poseRootY) > 0.003f;
-        poseRootReset.visible = rootChanged;
-        poseRootCard.EnableInClassList("changed", rootChanged);
+        rootReset.visible = rootChanged;
+        rootCard.EnableInClassList("changed", rootChanged);
 
-        foreach (var card in poseCards)
+        foreach (var card in cards)
             card.Sync(poseAngles);
     }
 
     static void CaptureRigBase(RigPoseBinding binding)
     {
-        if (binding.Root != null)
-            binding.BaseRootPos = binding.Root.localPosition;
+        if (binding.Root != null) binding.BaseRootPos = binding.Root.localPosition;
         for (int i = 0; i < binding.Bones.Length; i++)
             if (binding.Bones[i] is { } b)
                 binding.BaseRot[i] = b.localRotation;
@@ -430,24 +438,20 @@ public partial class CharacterStudio
         binding.NeedsCapture = false;
     }
 
-    static void RestoreRigBase(RigPoseBinding binding)
+    internal void RestoreRigBase(CharacterActor actor)
     {
-        if (!binding.Captured) return;
-        if (binding.Root != null)
-            binding.Root.localPosition = binding.BaseRootPos;
+        if (!bindings.TryGetValue(actor, out var binding) || !binding.Captured) return;
+        if (binding.Root != null) binding.Root.localPosition = binding.BaseRootPos;
         for (int i = 0; i < binding.Bones.Length; i++)
             if (binding.Bones[i] is { } b)
                 b.localRotation = binding.BaseRot[i];
     }
 
-    // Runs at the beginning of LateStep, right after Animator evaluates and before PoseFolds / Dynamics / Stockings / Kagune.
-    void ApplyCustomPose()
+    internal void Tick(CharacterActor activeActor, int motionIndex)
     {
-        if (!poseReady) return;
-        var binding = ActivePoseRig;
+        if (!bindings.TryGetValue(activeActor, out var binding)) return;
 
-        // Capture Idle frame-0 base pose once Animator has evaluated Idle for this rig.
-        if (binding.NeedsCapture && (customPoseEnabled || motion == 0))
+        if (binding.NeedsCapture && (Enabled || motionIndex == 0))
         {
             if (binding.CaptureDelayFrames > 0)
             {
@@ -457,7 +461,7 @@ public partial class CharacterStudio
             CaptureRigBase(binding);
         }
 
-        if (!customPoseEnabled || !binding.Captured) return;
+        if (!Enabled || !binding.Captured) return;
 
         if (binding.Root != null)
             binding.Root.localPosition = binding.BaseRootPos + new float3(0f, poseRootY, 0f);
@@ -466,9 +470,7 @@ public partial class CharacterStudio
         {
             var bone = binding.Bones[i];
             if (bone == null) continue;
-            float rx = poseAngles[i, 0];
-            float ry = poseAngles[i, 1];
-            float rz = poseAngles[i, 2];
+            float rx = poseAngles[i, 0], ry = poseAngles[i, 1], rz = poseAngles[i, 2];
             if (MathF.Abs(rx) < 0.01f && MathF.Abs(ry) < 0.01f && MathF.Abs(rz) < 0.01f)
             {
                 bone.localRotation = binding.BaseRot[i];
@@ -483,9 +485,9 @@ public partial class CharacterStudio
         }
     }
 
-    void ExportPoseToSnapshot(StudioSnapshot snap)
+    internal void ExportTo(StudioSnapshot snap)
     {
-        snap.CustomPoseEnabled = customPoseEnabled;
+        snap.CustomPoseEnabled = Enabled;
         snap.PosePreset = posePreset;
         snap.PoseRootY = poseRootY;
         snap.PoseAngles.Clear();
@@ -497,7 +499,7 @@ public partial class CharacterStudio
         }
     }
 
-    void RestorePoseFromSnapshot(StudioSnapshot snap)
+    internal void ImportFrom(StudioSnapshot snap, CharacterActor activeActor)
     {
         Array.Clear(poseAngles, 0, poseAngles.Length);
         poseRootY = Math.Clamp(snap.PoseRootY, PoseCatalog.RootYMin, PoseCatalog.RootYMax);
@@ -513,11 +515,9 @@ public partial class CharacterStudio
         posePreset = snap.PosePreset >= -1 && snap.PosePreset < PoseCatalog.Presets.Length
             ? snap.PosePreset
             : (IsPoseZero() ? 0 : -1);
-        customPoseEnabled = snap.CustomPoseEnabled;
-        if (!customPoseEnabled && mainPoseRig != null)
-        {
-            RestoreRigBase(ActivePoseRig);
-        }
-        SyncPoseUi();
+        Enabled = snap.CustomPoseEnabled;
+        if (!Enabled)
+            RestoreRigBase(activeActor);
+        SyncUi();
     }
 }

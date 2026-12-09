@@ -1,141 +1,225 @@
 <UXML>
   <VisualElement name="turntableSurface"/>
-  <VisualElement name="inspector" class="panel">
-    <Label text="Мастерская персонажа" class="title"/>
-    <VisualElement class="historyBar">
-      <Button name="undoBtn" text="Отменить" class="historyBtn"/>
-      <Button name="redoBtn" text="Вернуть" class="historyBtn"/>
+
+  <!-- Left studio workspace: vertical navigation rail + spacious card-based inspector -->
+  <VisualElement name="inspector" class="studioShell">
+    <VisualElement name="navRail" class="navRail">
+      <Label text="CC" class="brandBadge"/>
+      <VisualElement name="tabs" class="railTabs"/>
+      <VisualElement class="railSpacer"/>
+      <Label name="slotCounter" text="0/20" class="railBadge"/>
+      <Button name="collapsePanel" text="Скрыть" class="railCollapse"/>
     </VisualElement>
-    <VisualElement name="tabs" class="tabs"/>
-    <ScrollView name="pageLook" class="page">
-      <VisualElement name="figureBlock" class="block">
-        <Label text="Персонаж" class="section"/>
-        <VisualElement name="figureChoices" class="choices"/>
+
+    <VisualElement class="inspectorMain">
+      <VisualElement class="pageHeader">
+        <Label name="pageTitle" text="Образ" class="pageTitle"/>
+        <Label name="dirty" class="dirtyPill"/>
       </VisualElement>
-      <VisualElement name="shadingBlock" class="block">
-        <Label text="Стиль отрисовки" class="section"/>
-        <VisualElement name="shadingChoices" class="choices"/>
-      </VisualElement>
-      <VisualElement name="kaguneBlock" class="block">
-        <Label text="Кагуне" class="section"/>
-        <VisualElement name="kaguneChoices" class="choices"/>
-        <VisualElement name="kaguneMoveBlock" class="block">
-          <VisualElement name="kaguneMoves" class="choices"/>
-        </VisualElement>
-        <VisualElement name="kaguneColors"/>
-      </VisualElement>
-      <VisualElement class="row"><Label text="Рост" class="caption"/><Slider name="heightSlider" low-value="0.85" high-value="1.15" value="1" class="slider"/><Label name="height" class="percent"/></VisualElement>
-      <VisualElement name="softnessBlock" class="block">
-        <Label text="Колыхание в движении" class="section"/>
-        <VisualElement class="row"><Label text="Грудь" class="caption"/><Slider name="softBreast" low-value="0" high-value="1" value="0.64" class="slider"/><Label name="softBreastValue" class="percent"/></VisualElement>
-        <VisualElement class="row"><Label text="Ягодицы" class="caption"/><Slider name="softGlute" low-value="0" high-value="1" value="0.57" class="slider"/><Label name="softGluteValue" class="percent"/></VisualElement>
-      </VisualElement>
-      <Label text="Кожа" class="section"/>
-      <VisualElement name="toneChoices" class="choices"/>
-      <VisualElement name="skinColors"/>
-      <VisualElement name="hairBlock" class="block">
-        <Label text="Причёска" class="section"/>
-        <VisualElement name="hairChoices" class="choices"/>
-        <VisualElement name="hairColors"/>
-      </VisualElement>
-      <Label text="Детали" class="section"/>
-      <VisualElement name="detailColors"/>
-    </ScrollView>
-    <ScrollView name="pageWardrobe" class="page">
-      <VisualElement name="animeWardrobe" class="block">
-        <Label text="Верх" class="section"/>
-        <VisualElement name="animeTopChoices" class="choices"/>
-        <VisualElement name="animeTopColors"/>
-        <Label text="Низ" class="section"/>
-        <VisualElement name="animeBottomChoices" class="choices"/>
-        <VisualElement name="animeShortsColors"/>
-        <Label text="Бельё" class="section"/>
-        <VisualElement name="animeUnderwearChoices" class="choices"/>
-        <VisualElement name="animeUnderwearColors"/>
-      </VisualElement>
-      <VisualElement name="mainWardrobe" class="block">
-      <Label text="Верх" class="section"/>
-      <VisualElement name="topChoices" class="choices"/>
-      <VisualElement name="topColors"/>
-      <Label text="Низ" class="section"/>
-      <VisualElement name="bottomChoices" class="choices"/>
-      <VisualElement name="bottomColors"/>
-      <VisualElement name="adjustBlock" class="block">
-        <Label text="Посадка" class="section"/>
-        <VisualElement name="adjustList" class="block"/>
-      </VisualElement>
-      <Label text="Бельё" class="section"/>
-      <VisualElement name="underwearChoices" class="choices"/>
-      <VisualElement name="underwearColors"/>
-      <Label text="Чулки" class="section"/>
-      <VisualElement name="stockingChoices" class="choices"/>
-      <VisualElement name="stockingColors"/>
-      <VisualElement name="stockingTools">
-        <Label text="Потяните чулок левой кнопкой мыши: сильный рывок порвёт его, дальше дыра растёт за курсором." class="note"/>
-        <Button name="mend" text="Зашить дыры" class="secondary"/>
-      </VisualElement>
-      <Label text="Палитра одежды и белья" class="section"/>
-      <VisualElement name="paletteChoices" class="choices"/>
-      </VisualElement>
-    </ScrollView>
-    <ScrollView name="pagePose" class="page">
-      <Label text="Режим позы" class="section"/>
-      <VisualElement name="poseModes" class="choices"/>
-      <VisualElement class="faceTools">
-        <Button name="poseMirror" text="Зеркально Л / П" class="secondary"/>
-        <Button name="poseResetAll" text="Исходная поза" class="secondary"/>
-      </VisualElement>
-      <Label text="Готовые позы" class="section"/>
-      <VisualElement name="posePresets" class="choices"/>
-      <Label text="Суставы" class="section"/>
-      <VisualElement name="poseGroups" class="choices"/>
-      <VisualElement name="poseSliders" class="block"/>
-    </ScrollView>
-    <ScrollView name="pageEmotions" class="page">
-      <VisualElement class="faceTools">
-        <Button name="faceFocusCam" text="Камера: лицо" class="secondary"/>
-        <Button name="faceResetAll" text="Сбросить всё" class="secondary"/>
-      </VisualElement>
-      <Label text="Эмоции (пресеты)" class="section"/>
-      <VisualElement name="facePresets" class="choices"/>
-      <VisualElement name="mocapBlock" class="block">
-        <Label text="RGB Mocap (ARKit 52)" class="section"/>
-        <VisualElement class="mocapRow">
-          <VisualElement class="mocapPicker">
-            <Button name="mocapPrev" text="&lt;" class="arrow"/>
-            <Label name="mocapClip" class="value"/>
-            <Button name="mocapNext" text="&gt;" class="arrow"/>
+
+      <!-- 1. Look -->
+      <ScrollView name="pageLook" class="page">
+        <VisualElement class="card">
+          <Label text="Модель и стиль" class="cardTitle"/>
+          <VisualElement name="figureBlock" class="block">
+            <Label text="Персонаж" class="fieldLabel"/>
+            <VisualElement name="figureChoices" class="choices"/>
           </VisualElement>
-          <Button name="mocapPlay" text="Играть" class="mocapBtn"/>
+          <VisualElement name="shadingBlock" class="block">
+            <Label text="Стиль отрисовки" class="fieldLabel"/>
+            <VisualElement name="shadingChoices" class="choices"/>
+          </VisualElement>
         </VisualElement>
-        <Label name="mocapStatus" class="note"/>
+
+        <VisualElement class="card">
+          <Label text="Пропорции и физика" class="cardTitle"/>
+          <VisualElement class="row"><Label text="Рост" class="caption"/><Slider name="heightSlider" low-value="0.85" high-value="1.15" value="1" class="slider"/><Label name="height" class="percent"/></VisualElement>
+          <VisualElement name="softnessBlock" class="block">
+            <Label text="Колыхание в движении" class="fieldLabel"/>
+            <VisualElement class="row"><Label text="Грудь" class="caption"/><Slider name="softBreast" low-value="0" high-value="1" value="0.64" class="slider"/><Label name="softBreastValue" class="percent"/></VisualElement>
+            <VisualElement class="row"><Label text="Ягодицы" class="caption"/><Slider name="softGlute" low-value="0" high-value="1" value="0.57" class="slider"/><Label name="softGluteValue" class="percent"/></VisualElement>
+          </VisualElement>
+        </VisualElement>
+
+        <VisualElement name="kaguneBlock" class="card">
+          <Label text="Кагуне" class="cardTitle"/>
+          <VisualElement name="kaguneChoices" class="choices"/>
+          <VisualElement name="kaguneMoveBlock" class="block">
+            <Label text="Поведение" class="fieldLabel"/>
+            <VisualElement name="kaguneMoves" class="choices"/>
+          </VisualElement>
+          <VisualElement name="kaguneColors"/>
+        </VisualElement>
+
+        <VisualElement name="hairBlock" class="card">
+          <Label text="Причёска" class="cardTitle"/>
+          <VisualElement name="hairChoices" class="choices"/>
+          <VisualElement name="hairColors"/>
+        </VisualElement>
+
+        <VisualElement class="card">
+          <Label text="Кожа и детали" class="cardTitle"/>
+          <VisualElement name="toneChoices" class="choices"/>
+          <VisualElement name="skinColors"/>
+          <VisualElement name="detailColors"/>
+        </VisualElement>
+      </ScrollView>
+
+      <!-- 2. Wardrobe (unified for all characters; CharacterActor swaps its own controls into each card) -->
+      <ScrollView name="pageWardrobe" class="page">
+        <VisualElement name="wardrobePanel" class="block">
+          <VisualElement class="card">
+            <Label text="Верх" class="cardTitle"/>
+            <VisualElement name="topChoices" class="block"/>
+            <VisualElement name="topColors"/>
+          </VisualElement>
+          <VisualElement class="card">
+            <Label text="Низ" class="cardTitle"/>
+            <VisualElement name="bottomChoices" class="block"/>
+            <VisualElement name="bottomColors"/>
+          </VisualElement>
+          <VisualElement name="adjustBlock" class="card">
+            <Label text="Посадка" class="cardTitle"/>
+            <VisualElement name="adjustList" class="block"/>
+          </VisualElement>
+          <VisualElement class="card">
+            <Label text="Бельё" class="cardTitle"/>
+            <VisualElement name="underwearChoices" class="block"/>
+            <VisualElement name="underwearColors"/>
+          </VisualElement>
+          <VisualElement class="card">
+            <Label text="Чулки" class="cardTitle"/>
+            <VisualElement name="stockingChoices" class="block"/>
+            <VisualElement name="stockingColors"/>
+            <VisualElement name="stockingTools">
+              <Label text="Потяните чулок ЛКМ: сильный рывок порвёт его, дальше дыра растёт за курсором." class="note"/>
+              <Button name="mend" text="Зашить дыры" class="secondary"/>
+            </VisualElement>
+          </VisualElement>
+          <VisualElement class="card">
+            <Label text="Палитра одежды и белья" class="cardTitle"/>
+            <VisualElement name="paletteChoices" class="block"/>
+          </VisualElement>
+        </VisualElement>
+      </ScrollView>
+
+      <!-- 3. Pose -->
+      <ScrollView name="pagePose" class="page">
+        <VisualElement class="card">
+          <VisualElement class="cardHeaderRow">
+            <Label text="Режим позы" class="cardTitle"/>
+          </VisualElement>
+          <VisualElement name="poseModes" class="choices"/>
+          <VisualElement class="toolRow">
+            <Button name="poseMirror" text="Зеркально Л / П" class="secondary"/>
+            <Button name="poseResetAll" text="Исходная поза" class="secondary"/>
+          </VisualElement>
+        </VisualElement>
+
+        <VisualElement class="card">
+          <Button name="togglePosePresets" text="- Готовые позы" class="accordionToggle"/>
+          <VisualElement name="posePresetsBody" class="accordionBody">
+            <VisualElement name="posePresets" class="choices"/>
+          </VisualElement>
+        </VisualElement>
+
+        <VisualElement class="card">
+          <Label text="Суставы" class="cardTitle"/>
+          <VisualElement name="poseGroups" class="choices compactChoices"/>
+          <VisualElement name="poseSliders" class="block"/>
+        </VisualElement>
+      </ScrollView>
+
+      <!-- 4. Emotions -->
+      <ScrollView name="pageEmotions" class="page">
+        <VisualElement class="toolRow topTools">
+          <Button name="faceFocusCam" text="Камера: лицо" class="secondary"/>
+          <Button name="faceResetAll" text="Сбросить всё" class="secondary"/>
+        </VisualElement>
+
+        <VisualElement class="card">
+          <Button name="toggleFacePresets" text="- Пресеты эмоций" class="accordionToggle"/>
+          <VisualElement name="facePresetsBody" class="accordionBody">
+            <VisualElement name="facePresets" class="choices"/>
+          </VisualElement>
+        </VisualElement>
+
+        <VisualElement name="mocapBlock" class="card">
+          <Button name="toggleMocap" text="+ RGB Mocap (ARKit 52)" class="accordionToggle"/>
+          <VisualElement name="mocapBody" class="accordionBody">
+            <VisualElement class="mocapRow">
+              <VisualElement class="mocapPicker">
+                <Button name="mocapPrev" text="&lt;" class="arrow"/>
+                <Label name="mocapClip" class="value"/>
+                <Button name="mocapNext" text="&gt;" class="arrow"/>
+              </VisualElement>
+              <Button name="mocapPlay" text="Играть" class="mocapBtn"/>
+            </VisualElement>
+            <Label name="mocapStatus" class="note"/>
+          </VisualElement>
+        </VisualElement>
+
+        <VisualElement class="card">
+          <Label text="Ползунки лица (ARKit 52)" class="cardTitle"/>
+          <VisualElement name="faceGroups" class="choices compactChoices"/>
+          <VisualElement name="faceSliders" class="block"/>
+        </VisualElement>
+      </ScrollView>
+
+      <!-- 5. Dedicated 20 Save Slots Library -->
+      <VisualElement name="pageSlots" class="page slotsPage">
+        <VisualElement class="card slotsActionCard">
+          <Label name="slotInfo" class="slotInfo"/>
+          <VisualElement class="footer">
+            <Button name="load" text="Загрузить" class="secondary"/>
+            <Button name="save" text="Сохранить" class="primary"/>
+            <Button name="deleteSlot" text="Очистить" class="secondary slotDelete"/>
+          </VisualElement>
+        </VisualElement>
+        <ScrollView name="slotGrid" class="slotList"/>
       </VisualElement>
-      <Label text="Ползунки лица (ARKit 52)" class="section"/>
-      <VisualElement name="faceGroups" class="choices"/>
-      <VisualElement name="faceSliders" class="block"/>
-    </ScrollView>
-    <VisualElement class="dock">
-      <Label name="status" class="status"/>
-      <Label name="dirty" class="dirty"/>
-      <Label name="slotInfo" class="slotInfo"/>
-      <VisualElement name="slotGrid" class="slotGrid"/>
-      <VisualElement class="footer">
-        <Button name="load" text="Загрузить" class="secondary"/>
-        <Button name="save" text="Сохранить" class="primary"/>
-        <Button name="deleteSlot" text="Очистить" class="secondary slotDelete"/>
+
+      <!-- Slim bottom status strip -->
+      <VisualElement class="statusBar">
+        <Label name="status" class="status"/>
       </VisualElement>
     </VisualElement>
   </VisualElement>
+
+  <!-- Floating Top Utility Bar over stage -->
+  <VisualElement name="topbar">
+    <VisualElement class="topbarBox">
+      <Button name="expandPanel" text="Панель" class="topTool primary"/>
+      <VisualElement class="topGroup">
+        <Button name="undoBtn" text="Отменить" class="topTool"/>
+        <Button name="redoBtn" text="Вернуть" class="topTool"/>
+      </VisualElement>
+      <VisualElement class="vDivider"/>
+      <VisualElement class="topGroup">
+        <Button name="quickSlotBtn" text="Слот 1" class="topTool slotPill"/>
+        <Button name="quickSaveBtn" text="Сохранить" class="topTool primary"/>
+      </VisualElement>
+      <VisualElement class="vDivider"/>
+      <Button name="companion" text="Компаньон" class="topTool accentGhost"/>
+    </VisualElement>
+  </VisualElement>
+
+  <!-- Subtle stage hint right above bottom bar -->
   <VisualElement name="hintbar">
     <Label name="hint" text="Тяните модель — поворот  ·  колесо — масштаб  ·  при увеличении тяните вверх и вниз" class="hint"/>
   </VisualElement>
+
+  <!-- Single-row floating Bottom Stage Bar -->
   <VisualElement name="viewbar">
     <VisualElement name="viewbox" class="viewbox">
-      <VisualElement class="group"><Label text="Камера" class="groupName"/><VisualElement name="viewChoices" class="segments"/></VisualElement>
-      <VisualElement class="group"><Label text="Движение" class="groupName"/><VisualElement class="picker"><Button name="motionPrev" text="&lt;" class="arrow"/><Label name="motion" class="value"/><Button name="motionNext" text="&gt;" class="arrow"/></VisualElement></VisualElement>
-      <VisualElement class="group"><Button name="pause" text="Пауза" class="tool"/><Button name="resetView" text="Сбросить вид" class="tool"/><Button name="companion" text="Компаньон" class="tool primary"/></VisualElement>
+      <VisualElement class="group"><VisualElement name="viewChoices" class="segments"/></VisualElement>
+      <VisualElement class="vDivider"/>
+      <VisualElement class="group"><VisualElement class="picker"><Button name="motionPrev" text="&lt;" class="arrow"/><Label name="motion" class="value"/><Button name="motionNext" text="&gt;" class="arrow"/></VisualElement></VisualElement>
+      <VisualElement class="group"><Button name="pause" text="Пауза" class="tool"/><Button name="resetView" text="Сброс вида" class="tool"/></VisualElement>
     </VisualElement>
   </VisualElement>
+
+  <!-- Desktop companion bar (preview / non-native fallback) -->
   <VisualElement name="companionBar">
     <Label name="companionNote" class="hint"/>
     <VisualElement class="viewbox">

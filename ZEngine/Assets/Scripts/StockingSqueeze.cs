@@ -11,11 +11,9 @@ using ZEngine;
 // cloth. Heights and lengths are in model units.
 internal sealed class StockingSqueeze
 {
-    // Shares of the distance from the axis of the leg: how far the skin is drawn in under the band, over the
+    // Share of the distance from the axis of the leg: how far the skin is drawn in under the band, over the
     // thigh, at the knee, round the calf and above the ankle, and how far the flesh above the band rolls out.
     const float Band=.070f, Thigh=.050f, Knee=.019f, Calf=.048f, Shin=.025f, Roll=.020f;
-    // A fuller thigh or calf is pressed harder, a thinner one less.
-    const float Fullness=.35f;
     // Where the press begins above the ankle, and heights round the upper edge of the knit.
     const float Ankle=.085f, Edge=-.002f, Crest=.009f, End=.035f;
     // The very edge of the knit is pressed as the skin this much higher is: the mesh of the skin is coarser than
@@ -68,7 +66,6 @@ internal sealed class StockingSqueeze
     }
 
     readonly Axis[] axes;
-    float thigh=1, calf=1;
     bool worn;
 
     // Changes with everything that moves the skin.
@@ -91,14 +88,6 @@ internal sealed class StockingSqueeze
         return -1;
     }
 
-    // How strongly the thigh and the calf are pressed, by how full the shapes of the body make them.
-    internal void Fit(CharacterShapes shapes)
-    {
-        thigh=1+Fullness*shapes.Value("Обхват бедра");
-        calf=1+Fullness*shapes.Value("Икры");
-        Version++;
-    }
-
     internal void Show(bool shown){if(shown!=worn){worn=shown;Version++;}}
 
     internal void SetOpen(int leg,float open){if(axes[leg].Open!=open){axes[leg].Open=open;Version++;}}
@@ -106,7 +95,7 @@ internal sealed class StockingSqueeze
     // Share of the distance to the axis by which a point at this height is drawn in; negative where it rolls out.
     float Share(Axis axis,float y)
     {
-        float top=axis.Top,band=Band*thigh,soft=Thigh*thigh,round=Calf*calf,roll=-Roll*thigh*axis.Open;
+        float top=axis.Top,band=Band,soft=Thigh,round=Calf,roll=-Roll*axis.Open;
         Span<(float Height,float Share)> knots=stackalloc (float,float)[]
         {
             (Ankle,0),(.125f,Shin),(.200f,round),(.252f,round),(.312f,Knee),(.360f,soft*.8f),

@@ -1,0 +1,63 @@
+{
+  "garments": [
+    {
+      "id": "Top",
+      "label": "Топ",
+      "slot": "top",
+      "order": 0,
+      "dye": "animeTopColor",
+      "plainColor": true
+    },
+    {
+      "id": "Tee",
+      "label": "Футболка",
+      "slot": "top",
+      "order": 1,
+      "dye": "animeTeeColor"
+    },
+    {
+      "id": "Shirt",
+      "label": "Рубашка",
+      "slot": "top",
+      "order": 2,
+      "dye": "animeShirtColor"
+    },
+    {
+      "id": "Shorts",
+      "label": "Спорт. шорты",
+      "slot": "bottom",
+      "order": 0,
+      "dye": "animeShortsColor",
+      "plainColor": true
+    },
+    {
+      "id": "CanvasShorts",
+      "label": "Шорты",
+      "slot": "bottom",
+      "order": 1,
+      "dye": "animeCanvasShortsColor"
+    },
+    {
+      "id": "Jeans",
+      "label": "Джинсы",
+      "slot": "bottom",
+      "order": 2,
+      "dye": "animeJeansColor"
+    },
+    {
+      "id": "Skirt",
+      "label": "Юбка в складку · 23 см",
+      "slot": "bottom",
+      "order": 3,
+      "dye": "animeSkirtColor",
+      "showBriefs": true
+    },
+    {
+      "id": "LeatherPants",
+      "label": "Кожаные штаны",
+      "slot": "bottom",
+      "order": 4,
+      "dye": "animeLeatherPantsColor"
+    }
+  ]
+}

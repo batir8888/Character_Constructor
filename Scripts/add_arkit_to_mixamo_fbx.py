@@ -16,7 +16,7 @@ from mathutils import Vector
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(SCRIPT_DIR)
 sys.path.insert(0, SCRIPT_DIR)
-sys.path.insert(0, os.path.expanduser(r"~\.gemini\config\skills\blender-mesh-modeling\scripts"))
+sys.path.insert(0, os.path.join(SCRIPT_DIR, "lib"))
 
 import build_facial_rig as rig_builder
 import meshkit as mk
